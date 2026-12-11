@@ -1,0 +1,260 @@
+import { useRef, useState, useEffect } from "react";
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
+
+/* ---- EDIT YOUR CONTENT HERE ---- */
+const ME = {
+  first: "David Jake M.", last: "Aquino",
+  bio: "Information Technology graduate specializing in mobile and web application development. I build practical full-stack systems for community services, inventory, e-commerce, and attendance management.",
+  education: [
+    ["National University Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 2026"],
+    ["Batangas College of Arts and Sciences Inc.", "Senior High School, STEM Strand", "June 2020"],
+  ],
+  experience: [
+    [
+      "Municipality of San Jose, Batangas",
+      "Information Technology Intern",
+      "Jan – Jun 2026",
+      [
+        "Independently developed an ICT inventory system to track equipment and inventory records.",
+        "Troubleshot PCs, internet connectivity, and other IT equipment.",
+        "Set up and maintained event sound systems and supported day-to-day IT operations.",
+      ],
+    ],
+    [
+      "SPES – Special Program for Employment of Students",
+      "Document & Administrative Support",
+      "May – Jun 2025",
+      [
+        "Printed, sorted, and organized official documents.",
+        "Handled filing, document preparation, and general administrative support.",
+      ],
+    ],
+  ],
+  skills: [
+    "PHP", "Python", "Java", "JavaScript", "HTML", "CSS", "Laravel", "MySQL", "Firebase",
+    "Laragon", "Git", "Figma", "Shopify", "Authentication & Authorization",
+    "Role-Based Access Control", "Cybersecurity Principles",
+  ],
+  coursework: ["Mobile and Web Development", "Database Management", "Information Security"],
+  socials: [
+    { label: "Email", href: "mailto:aquinodavidjakemorfi@gmail.com" },
+    { label: "Phone", href: "tel:+639984696345" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/aquinodavidjakmofi" },
+    { label: "GitHub", href: "https://github.com/aqnodj" },
+  ],
+};
+const PROJECTS = [
+  {
+    title: "Lumanglipa Smartcity System",
+    type: "Capstone Project",
+    description: "Laravel barangay management platform with resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot.",
+  },
+  {
+    title: "ICT Inventory Management System",
+    type: "Full-Stack Developer",
+    description: "Inventory system with frontend, backend, database integration, and CRUD tools for tracking ICT equipment.",
+  },
+  {
+    title: "RedStore — Shoe Store E-Commerce Website",
+    type: "E-Commerce Website",
+    description: "Responsive online store with product catalog, shopping cart, checkout, Stripe payments, and database management.",
+  },
+  {
+    title: "Attendance Management System with Face Recognition",
+    type: "Web Application",
+    description: "Web-based attendance system using a cloud facial-recognition API for identity verification.",
+  },
+];
+const CERTIFICATIONS = [
+  { title: "Information Technology Specialist", type: "Software Development", description: "IT Specialist certification in Software Development." },
+  { title: "BASE Build", type: "Certificate of Appearance", description: "Web3 and Blockchain Seminar." },
+  { title: "Cybersecurity for Everyone", type: "DICT Philippines", description: "Department of Information and Communications Technology." },
+  { title: "Cisco Networking Essentials", type: "Cisco", description: "Networking Essentials certification." },
+];
+const FOLDERS = [["Projects", PROJECTS.length], ["Certifications", CERTIFICATIONS.length]];
+const ITEMS = { Projects: PROJECTS, Certifications: CERTIFICATIONS };
+const NAV = ["home", "about", "portfolio", "contact"];
+const spring = { type: "spring", stiffness: 380, damping: 30 };
+
+function useActive() {
+  const [a, setA] = useState("home");
+  useEffect(() => {
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setA(e.target.id)), { rootMargin: "-45% 0px -45% 0px" });
+    NAV.forEach(id => io.observe(document.getElementById(id)));
+    return () => io.disconnect();
+  }, []);
+  return a;
+}
+
+function Nav({ active }) {
+  return (
+    <nav className="nav">
+      {NAV.map(id => (
+        <a key={id} href={"#" + id} className={active === id ? "on" : ""}>
+          {active === id && <motion.span layoutId="pill" className="pill" transition={spring} />}
+          <span>{id[0].toUpperCase() + id.slice(1)}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function Hero() {
+  const ref = useRef();
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const titleScale = useTransform(p, [0, 1], [1, 2.2]);
+  const titleY = useTransform(p, [0, 1], ["0%", "-30%"]);
+  const clickFog = useMotionValue(1);
+  const smoothClickFog = useSpring(clickFog, { stiffness: 24, damping: 22 });
+  const scrollFog = useTransform(p, [0, 0.28], [1, 0]);
+  const fogOpacity = useTransform([scrollFog, smoothClickFog], ([scrollOpacity, clickOpacity]) => scrollOpacity * clickOpacity);
+  const fade = useTransform(p, [0.55, 1], [0, 1]);
+  return (
+    <section id="home" ref={ref} className="hero">
+      <div className="sticky" onClick={() => clickFog.set(0)}>
+        <div className="sky" />
+        <motion.div className="fog-layers" style={{ opacity: fogOpacity }} aria-hidden="true">
+          <div className="fog-layer fog-layer-back" />
+          <div className="fog-layer fog-layer-mid" />
+          <div className="fog-layer fog-layer-front" />
+        </motion.div>
+        <motion.h1 style={{ scale: titleScale, y: titleY }}>Welcome to My Portfolio</motion.h1>
+        <motion.button className="fog-hint" style={{ opacity: fogOpacity }} type="button">
+          Scroll or click to clear the fog
+        </motion.button>
+        <motion.div className="fadeout" style={{ opacity: fade }} />
+      </div>
+    </section>
+  );
+}
+
+function Reveal() {
+  const x = useMotionValue(-400), y = useMotionValue(-400), r = useMotionValue(1);
+  const sx = useSpring(x, { stiffness: 260, damping: 28 }), sy = useSpring(y, { stiffness: 260, damping: 28 }), sr = useSpring(r, { stiffness: 200, damping: 22 });
+  const mask = useMotionTemplate`radial-gradient(circle ${sr}px at ${sx}px ${sy}px, #000 55%, transparent 100%)`;
+  const move = e => { const b = e.currentTarget.getBoundingClientRect(); x.set(e.clientX - b.left); y.set(e.clientY - b.top); };
+  return (
+    <div className="reveal" onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
+      <img src="/nabun.png" alt="Portrait" />
+      <motion.img src="/spiderman.jpg" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
+    </div>
+  );
+}
+
+function Folder({ label, n }) {
+  return (
+    <motion.div className="folder" initial="rest" whileHover="hover" whileTap="hover" animate="rest">
+      <div className="sheets">
+        {[0, 1, 2].map(i => (
+          <motion.i key={i} transition={spring} variants={{ rest: { y: 30, rotate: 0 }, hover: { y: -70 - i * 12, rotate: (i - 1) * 8 } }} />
+        ))}
+      </div>
+      <div className="front"><b>{n}</b><span>{label}</span></div>
+    </motion.div>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="dark">
+      <motion.h2 className="big" initial={{ opacity: 0, y: 80 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>About me</motion.h2>
+      <div className="about">
+        <div>
+          <p className="hi">Hi, I'm</p>
+          <h3 className="name">{ME.first}<br />{ME.last}</h3>
+          <a className="btn" href="#contact">Contact me</a>
+        </div>
+        <Reveal />
+        <div>
+          <p className="bio">{ME.bio}</p>
+          <a className="btn" href="#portfolio">View projects</a>
+        </div>
+      </div>
+      <div className="cols">
+        {[["Education", ME.education], ["Experience", ME.experience]].map(([h, rows]) => (
+          <div key={h}>
+            <h4>{h}</h4>
+            {rows.map(([a, b, c, details]) => (
+              <motion.div key={a} className="row" initial={{ opacity: 0.25 }} whileInView={{ opacity: 1 }} viewport={{ amount: 0.9 }}>
+                <b>{a}</b><span>{b}</span><small>{c}</small>
+                {details && <ul className="row-details">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>}
+              </motion.div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="skills">
+        <h4>Technical skills</h4>
+        <div className="skill-tags">{ME.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
+        <p className="coursework"><b>Relevant coursework:</b> {ME.coursework.join(" · ")}</p>
+      </div>
+      <div className="folders">{FOLDERS.map(([l, n]) => <Folder key={l} label={l} n={n} />)}</div>
+    </section>
+  );
+}
+
+function Portfolio() {
+  const [tab, setTab] = useState("Projects");
+  const wrap = useRef(), track = useRef(), head = useRef();
+  const [lim, setLim] = useState(0);
+  const { scrollYProgress: p } = useScroll({ target: head, offset: ["start end", "end start"] });
+  const x = useTransform(p, [0, 1], ["35%", "-45%"]);
+  useEffect(() => {
+    const f = () => setLim(Math.min(0, wrap.current.offsetWidth - track.current.scrollWidth - 8));
+    f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f);
+  }, [tab]);
+  return (
+    <section id="portfolio">
+      <div ref={head} className="marquee"><motion.h2 style={{ x }}>Portfolio</motion.h2></div>
+      <div className="light">
+        <div className="tabs">
+          {FOLDERS.map(([t]) => (
+            <button key={t} onClick={() => setTab(t)} className={tab === t ? "on" : ""}>
+              {tab === t && <motion.span layoutId="tab" className="pill" transition={spring} />}<span>{t}</span>
+            </button>
+          ))}
+        </div>
+        <div ref={wrap} className="car">
+          <AnimatePresence mode="wait">
+            <motion.div key={tab} ref={track} className="track" drag="x" dragConstraints={{ left: lim, right: 0 }}
+              initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -80 }} transition={{ duration: 0.25 }}>
+              {ITEMS[tab].map((item, i) => (
+                <motion.article key={item.title} className="card" whileHover={{ y: -8 }}>
+                  <div className="thumb" style={{ background: `linear-gradient(135deg, hsl(${215 + i * 22} 70% 22%), hsl(${240 + i * 22} 80% 55%))` }} />
+                  <h5>{item.title}</h5><p>{item.description}</p><small className="card-type">{item.type}</small>
+                </motion.article>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const [sent, setSent] = useState(false);
+  return (
+    <section id="contact" className="light contact">
+      <div className="panel">
+        <h2>Get in touch</h2>
+        <AnimatePresence mode="wait">
+          {sent ? (
+            <motion.p key="ok" className="ok" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>Message sent. I'll reply soon.</motion.p>
+          ) : (
+            <motion.form key="f" exit={{ opacity: 0, y: -20 }} onSubmit={e => { e.preventDefault(); setSent(true); }}>
+              <input required placeholder="Your name" /><input required type="email" placeholder="Email" />
+              <textarea required rows="4" placeholder="Message" /><button className="btn">Send message</button>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className="panel"><h2>Find me</h2>{ME.socials.map(({ label, href }) => <a key={label} href={href} className="social">{label}</a>)}</div>
+    </section>
+  );
+}
+
+export default function App() {
+  const active = useActive();
+  return (<><Nav active={active} /><Hero /><About /><Portfolio /><Contact /></>);
+}
