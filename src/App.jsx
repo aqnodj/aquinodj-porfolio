@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
+import MovableId from "./MovableId.jsx";
 
 /* ---- EDIT YOUR CONTENT HERE ---- */
 const ME = {
@@ -101,35 +102,6 @@ function Nav({ active }) {
         </a>
       ))}
     </nav>
-  );
-}
-
-function Hero() {
-  const ref = useRef();
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const titleScale = useTransform(p, [0, 1], [1, 2.2]);
-  const titleY = useTransform(p, [0, 1], ["0%", "-30%"]);
-  const clickFog = useMotionValue(1);
-  const smoothClickFog = useSpring(clickFog, { stiffness: 24, damping: 22 });
-  const scrollFog = useTransform(p, [0, 0.28], [1, 0]);
-  const fogOpacity = useTransform([scrollFog, smoothClickFog], ([scrollOpacity, clickOpacity]) => scrollOpacity * clickOpacity);
-  const fade = useTransform(p, [0.55, 1], [0, 1]);
-  return (
-    <section id="home" ref={ref} className="hero">
-      <div className="sticky" onClick={() => clickFog.set(0)}>
-        <div className="sky" />
-        <motion.div className="fog-layers" style={{ opacity: fogOpacity }} aria-hidden="true">
-          <div className="fog-layer fog-layer-back" />
-          <div className="fog-layer fog-layer-mid" />
-          <div className="fog-layer fog-layer-front" />
-        </motion.div>
-        <motion.h1 style={{ scale: titleScale, y: titleY }}>Welcome to My Portfolio</motion.h1>
-        <motion.button className="fog-hint" style={{ opacity: fogOpacity }} type="button">
-          Scroll or click to clear the fog
-        </motion.button>
-        <motion.div className="fadeout" style={{ opacity: fade }} />
-      </div>
-    </section>
   );
 }
 
@@ -302,5 +274,5 @@ function Contact() {
 
 export default function App() {
   const active = useActive();
-  return (<><Nav active={active} /><Hero /><About /><Portfolio /><Contact /></>);
+  return (<><Nav active={active} /><MovableId /><About /><Portfolio /><Contact /></>);
 }
