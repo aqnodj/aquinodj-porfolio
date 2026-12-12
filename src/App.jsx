@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
-import MovableId from "./MovableId.jsx";
+import MovableId, { NAV } from "./MovableId.jsx";
 
 /* ---- EDIT YOUR CONTENT HERE ---- */
 const ME = {
@@ -79,7 +79,6 @@ const FOLDERS = [
   ["Certifications", CERTIFICATIONS.length, ["/certificate/basebuild.jpg", "/certificate/softwaredev.jpg"]],
 ];
 const ITEMS = { Projects: PROJECTS, Certifications: CERTIFICATIONS };
-const NAV = ["home", "about", "portfolio", "contact"];
 const spring = { type: "spring", stiffness: 380, damping: 30 };
 
 function useActive() {

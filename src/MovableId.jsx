@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+export const NAV = ["home", "about", "portfolio", "contact"];
+
 const initialDetails = {
   name: "David Jake M. Aquino",
   sn: "2023-123456",
@@ -39,8 +41,15 @@ function MovableId() {
   const [details, setDetails] = useState(initialDetails);
   const [editing, setEditing] = useState(false);
   const [photoError, setPhotoError] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   detailsRef.current = details;
+
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => setDetails(current => ({ ...current, img: image }));
+    image.src = "/djpic.png";
+  }, []);
 
   useEffect(() => {
     if (redrawRef.current) redrawRef.current();
@@ -583,6 +592,32 @@ function MovableId() {
     <section id="home" className="hero">
       <div className="hero-stage" ref={stageRef}>
         <div className="hero-glow" aria-hidden="true" />
+        <div className="mobile-id-header" aria-label="Portfolio header">
+          <span>Deej</span>
+          <button type="button" aria-label="Toggle navigation menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(open => !open)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          {mobileMenuOpen && (
+            <div className="mobile-menu-overlay">
+              <button className="mobile-menu-scrim" type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} />
+              <nav className="mobile-menu" aria-label="Mobile navigation">
+                <div className="mobile-menu-heading">
+                  <span>Navigate</span>
+                  <button type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                  </button>
+                </div>
+                {NAV.map((id, index) => (
+                  <a key={id} href={"#" + id} onClick={() => setMobileMenuOpen(false)}>
+                    <span>0{index + 1}</span>{id[0].toUpperCase() + id.slice(1)}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
+        </div>
         <div className="hero-copy">
           <p className="eyebrow"><span /> PORTFOLIO • 2026</p>
           <h1>Building useful things for a <em>digital world.</em></h1>
@@ -593,6 +628,10 @@ function MovableId() {
           </div>
         </div>
         <canvas ref={canvasRef} className="id-canvas" aria-label="Interactive NU student ID card. Tap to edit, drag to swing, and double-tap to flip." />
+        <a className="mobile-id-next" href="#about" aria-label="Continue to About">
+          <span>Build the story</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+        </a>
         {editing && (
           <form className="id-editor" onSubmit={event => { event.preventDefault(); setEditing(false); }}>
             <p className="editor-title">Make it yours <span>×</span></p>
