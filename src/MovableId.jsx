@@ -4,10 +4,11 @@ export const NAV = ["home", "about", "portfolio", "contact"];
 
 const initialDetails = {
   name: "David Jake M. Aquino",
-  sn: "2023-123456",
+  sn: "2022-182059",
   prog: "BS Information Technology",
   col: "National University Lipa",
   img: null,
+  logo: null,
 };
 
 const BLUE = "#1c3d8f";
@@ -39,8 +40,6 @@ function MovableId() {
   const redrawRef = useRef(null);
   const detailsRef = useRef(initialDetails);
   const [details, setDetails] = useState(initialDetails);
-  const [editing, setEditing] = useState(false);
-  const [photoError, setPhotoError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   detailsRef.current = details;
@@ -49,6 +48,10 @@ function MovableId() {
     const image = new Image();
     image.onload = () => setDetails(current => ({ ...current, img: image }));
     image.src = "/djpic.png";
+
+    const logo = new Image();
+    logo.onload = () => setDetails(current => ({ ...current, logo }));
+    logo.src = "/nulogo.png";
   }, []);
 
   useEffect(() => {
@@ -60,7 +63,7 @@ function MovableId() {
     const stage = stageRef.current;
     const ctx = canvas.getContext("2d");
     let width, height, dpr, cardWidth, cardHeight, segmentLength, cardDistance;
-    let front, back, points = [], drag = null, press = null, tapTimer, dropTimer, lastTap = 0, flip = 0, flipTarget = 0;
+    let front, back, points = [], drag = null, press = null, dropTimer, lastTap = 0, flip = 0, flipTarget = 0;
     let dropStarted = false, dropState = "wait", dropOffset = 0, dropVelocity = 0, anchorY = 0;
     let lastFrameAt = 0, frameAccumulator = 0;
     let frameId;
@@ -104,15 +107,9 @@ function MovableId() {
       c.fillStyle = "rgba(0,0,0,.45)";
       roundedRect(c, cardWidth / 2 - scale * 9, cardHeight * 0.022, scale * 18, scale * 3.2, scale * 1.6);
       c.fill();
-      c.fillStyle = GOLD;
-      c.beginPath();
-      c.arc(scale * 13, cardHeight * 0.095, scale * 6.2, 0, 7);
-      c.fill();
-      c.fillStyle = DEEP;
-      c.font = `800 ${scale * 5.6}px system-ui, sans-serif`;
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillText("NU", scale * 13, cardHeight * 0.097);
+      if (detailsRef.current.logo) {
+        c.drawImage(detailsRef.current.logo, scale * 6.5, cardHeight * 0.03, scale * 13, scale * 13);
+      }
       c.textAlign = "left";
       c.fillStyle = "#fff";
       c.font = `800 ${scale * 5.6}px system-ui, sans-serif`;
@@ -331,10 +328,6 @@ function MovableId() {
       drag = { x: Math.max(0, Math.min(cardWidth, local.x)), y: Math.max(0, Math.min(cardHeight, local.y)) };
       const now = performance.now();
       const doubleTap = now - lastTap < 320;
-      if (doubleTap) {
-        clearTimeout(tapTimer);
-        tapTimer = undefined;
-      }
       press = { x: point.x, y: point.y, moved: false, doubleTap };
       mouse = point;
       canvas.setPointerCapture(event.pointerId);
@@ -355,18 +348,11 @@ function MovableId() {
       if (!currentPress) return;
       if (currentPress.moved) {
         lastTap = 0;
-        clearTimeout(tapTimer);
-        tapTimer = undefined;
       } else if (currentPress.doubleTap) {
         flipTarget = flipTarget ? 0 : 1;
         lastTap = 0;
       } else {
         lastTap = performance.now();
-        tapTimer = setTimeout(() => {
-          setEditing(true);
-          tapTimer = undefined;
-          lastTap = 0;
-        }, 320);
       }
     }
 
@@ -553,7 +539,6 @@ function MovableId() {
       cancelAnimationFrame(frameId);
       clearTimeout(dropTimer);
       resizeObserver.disconnect();
-      clearTimeout(tapTimer);
       canvas.removeEventListener("pointerdown", handlePointerDown);
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerup", release);
@@ -561,32 +546,6 @@ function MovableId() {
       redrawRef.current = null;
     };
   }, []);
-
-  function updateField(event) {
-    const { id, value } = event.target;
-    setDetails(current => ({ ...current, [id]: value }));
-  }
-
-  function uploadPhoto(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setPhotoError("Choose an image file.");
-      return;
-    }
-    setPhotoError("");
-    const image = new Image();
-    const url = URL.createObjectURL(file);
-    image.onload = () => {
-      setDetails(current => ({ ...current, img: image }));
-      URL.revokeObjectURL(url);
-    };
-    image.onerror = () => {
-      setPhotoError("This image could not be loaded.");
-      URL.revokeObjectURL(url);
-    };
-    image.src = url;
-  }
 
   return (
     <section id="home" className="hero">
@@ -627,29 +586,11 @@ function MovableId() {
             <a className="hero-link" href="#about">More about me <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-        <canvas ref={canvasRef} className="id-canvas" aria-label="Interactive NU student ID card. Tap to edit, drag to swing, and double-tap to flip." />
+        <canvas ref={canvasRef} className="id-canvas" aria-label="Interactive NU student ID card. Drag to swing and double-tap to flip." />
         <a className="mobile-id-next" href="#about" aria-label="Continue to About">
           <span>Build the story</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
         </a>
-        {editing && (
-          <form className="id-editor" onSubmit={event => { event.preventDefault(); setEditing(false); }}>
-            <p className="editor-title">Make it yours <span>×</span></p>
-            <label htmlFor="name">Full name</label>
-            <input id="name" type="text" value={details.name} maxLength="28" onChange={updateField} />
-            <label htmlFor="sn">Student number</label>
-            <input id="sn" type="text" value={details.sn} maxLength="16" onChange={updateField} />
-            <label htmlFor="prog">Program</label>
-            <input id="prog" type="text" value={details.prog} maxLength="34" onChange={updateField} />
-            <label htmlFor="col">College</label>
-            <input id="col" type="text" value={details.col} maxLength="60" onChange={updateField} />
-            <div className="editor-actions">
-              <label className="photo-upload">Upload photo<input type="file" accept="image/*" onChange={uploadPhoto} /></label>
-              <button type="submit" className="id-button id-button-primary">Done</button>
-            </div>
-            {photoError && <p className="photo-error" role="alert">{photoError}</p>}
-          </form>
-        )}
       </div>
     </section>
   );
