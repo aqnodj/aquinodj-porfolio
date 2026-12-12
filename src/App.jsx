@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSp
 /* ---- EDIT YOUR CONTENT HERE ---- */
 const ME = {
   first: "David Jake M.", last: "Aquino",
-  bio: "Information Technology graduate specializing in mobile and web application development. I build practical full-stack systems for community services, inventory, e-commerce, and attendance management.",
+  bio: "I’m an Information Technology graduate who enjoys turning real-world needs into useful digital solutions. I build full-stack applications for community services, inventory management, e-commerce, and attendance tracking, with a focus on practical features and straightforward user experiences.",
   education: [
     ["National University Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 2026", null, "/nulogo.png"],
     ["Batangas College of Arts and Sciences Inc.", "Senior High School, STEM Strand", "June 2020", null, "/bcaslogo.png"],
@@ -168,10 +168,10 @@ function Reveal() {
   };
   return (
     <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: true, amount: 0.35 }} onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
-      <motion.img src="/nabun.png" alt="Portrait" variants={portraitGlitchVariants} />
+      <motion.img src="/djpic.png" alt="Portrait" variants={portraitGlitchVariants} />
       <motion.img src="/spiderman.jpg" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
-      <motion.img src="/nabun.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
-      <motion.img src="/nabun.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
+      <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
+      <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
       <motion.div className="glitch-scanlines" aria-hidden="true" variants={scanlineVariants} />
     </motion.div>
   );
