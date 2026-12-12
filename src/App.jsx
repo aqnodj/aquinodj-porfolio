@@ -68,12 +68,15 @@ const PROJECTS = [
   },
 ];
 const CERTIFICATIONS = [
-  { title: "Information Technology Specialist", type: "Software Development", description: "IT Specialist certification in Software Development." },
-  { title: "BASE Build", type: "Certificate of Appearance", description: "Web3 and Blockchain Seminar." },
+  { title: "Information Technology Specialist", type: "Software Development", description: "IT Specialist certification in Software Development.", image: "/certificate/softwaredev.jpg" },
+  { title: "BASE Build", type: "Certificate of Appearance", description: "Web3 and Blockchain Seminar.", image: "/certificate/basebuild.jpg" },
   { title: "Cybersecurity for Everyone", type: "DICT Philippines", description: "Department of Information and Communications Technology." },
   { title: "Cisco Networking Essentials", type: "Cisco", description: "Networking Essentials certification." },
 ];
-const FOLDERS = [["Projects", PROJECTS.length], ["Certifications", CERTIFICATIONS.length]];
+const FOLDERS = [
+  ["Projects", PROJECTS.length],
+  ["Certifications", CERTIFICATIONS.length, ["/certificate/basebuild.jpg", "/certificate/softwaredev.jpg"]],
+];
 const ITEMS = { Projects: PROJECTS, Certifications: CERTIFICATIONS };
 const NAV = ["home", "about", "portfolio", "contact"];
 const spring = { type: "spring", stiffness: 380, damping: 30 };
@@ -174,12 +177,15 @@ function Reveal() {
   );
 }
 
-function Folder({ label, n }) {
+function Folder({ label, n, previews }) {
   return (
     <motion.div className="folder" initial="rest" whileHover="hover" whileTap="hover" animate="rest">
       <div className="sheets">
         {[0, 1, 2].map(i => (
           <motion.i key={i} transition={spring} variants={{ rest: { y: 30, rotate: 0 }, hover: { y: -70 - i * 12, rotate: (i - 1) * 8 } }} />
+        ))}
+        {previews && previews.map((src, i) => (
+            <motion.img key={src} src={src} alt="" aria-hidden="true" className="folder-preview" transition={spring} variants={{ rest: { y: 30, rotate: 0 }, hover: { y: -70 - i * 12, rotate: (i - 1) * 8 } }} />
         ))}
       </div>
       <div className="front"><b>{n}</b><span>{label}</span></div>
@@ -226,7 +232,7 @@ function About() {
         <div className="skill-tags">{ME.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
         <p className="coursework"><b>Relevant coursework:</b> {ME.coursework.join(" · ")}</p>
       </div>
-      <div className="folders">{FOLDERS.map(([l, n]) => <Folder key={l} label={l} n={n} />)}</div>
+      <div className="folders">{FOLDERS.map(([l, n, previews]) => <Folder key={l} label={l} n={n} previews={previews} />)}</div>
     </section>
   );
 }
@@ -258,7 +264,9 @@ function Portfolio() {
               initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -80 }} transition={{ duration: 0.25 }}>
               {ITEMS[tab].map((item, i) => (
                 <motion.article key={item.title} className="card" whileHover={{ y: -8 }}>
-                  <div className="thumb" style={{ background: `linear-gradient(135deg, hsl(${215 + i * 22} 70% 22%), hsl(${240 + i * 22} 80% 55%))` }} />
+                  <div className={`thumb${item.image ? " thumb-image" : ""}`} style={item.image ? undefined : { background: `linear-gradient(135deg, hsl(${215 + i * 22} 70% 22%), hsl(${240 + i * 22} 80% 55%))` }}>
+                    {item.image && <img src={item.image} alt={`${item.title} certificate`} />}
+                  </div>
                   <h5>{item.title}</h5><p>{item.description}</p><small className="card-type">{item.type}</small>
                 </motion.article>
               ))}
