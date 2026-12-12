@@ -164,7 +164,10 @@ function About() {
         <div>
           <p className="hi">Hi, I'm</p>
           <h3 className="name">{ME.first}<br />{ME.last}</h3>
-          <a className="btn" href="#contact">Contact me</a>
+          <div className="about-actions">
+            <a className="btn" href="/David-Jake-Aquino-CV.pdf" download="David-Jake-Aquino-CV.pdf">Download CV</a>
+            <a className="btn" href="#contact">Contact me</a>
+          </div>
         </div>
         <Reveal />
         <div>
@@ -177,8 +180,9 @@ function About() {
           <div key={h}>
             <h4>{h}</h4>
             {rows.map(([a, b, c, details, logo]) => (
-              <motion.div key={a} className="row" initial={{ opacity: 0.25 }} whileInView={{ opacity: 1 }} viewport={{ amount: 0.9 }}>
-                <div className="row-title">{logo && <img className="row-logo" src={logo} alt={`${a} logo`} />}<b>{a}</b></div>
+              <motion.div key={a} className={`row${logo ? " has-logo" : ""}`} initial={{ opacity: 0.25 }} whileInView={{ opacity: 1 }} viewport={{ amount: 0.9 }}>
+                {logo && <img className="row-logo" src={logo} alt={`${a} logo`} />}
+                <b className="row-name">{a}</b>
                 <span>{b}</span><small>{c}</small>
                 {details && <ul className="row-details">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>}
               </motion.div>
