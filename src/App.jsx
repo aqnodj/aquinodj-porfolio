@@ -135,11 +135,42 @@ function Reveal() {
   const sx = useSpring(x, { stiffness: 260, damping: 28 }), sy = useSpring(y, { stiffness: 260, damping: 28 }), sr = useSpring(r, { stiffness: 200, damping: 22 });
   const mask = useMotionTemplate`radial-gradient(circle ${sr}px at ${sx}px ${sy}px, #000 55%, transparent 100%)`;
   const move = e => { const b = e.currentTarget.getBoundingClientRect(); x.set(e.clientX - b.left); y.set(e.clientY - b.top); };
+  const glitchTimes = [0, 0.04, 0.08, 0.11, 0.26, 0.29, 0.33, 0.36, 0.51, 0.54, 0.58, 0.62, 0.75, 0.78, 0.82, 0.86, 1];
+  const glitchVariants = direction => ({
+    rest: { opacity: 0, x: 0, clipPath: "inset(0 0 100% 0)" },
+    glitch: {
+      opacity: [0, 0.95, 0, 0, 0, 0.8, 0, 0, 0, 1, 0, 0, 0, 0.78, 0, 0, 0],
+      x: [0, direction * 16, direction * -11, direction * 5, 0, direction * -13, direction * 11, direction * -6, 0, direction * 18, direction * -12, direction * 8, 0, direction * 10, direction * -7, direction * 3, 0],
+      y: [0, 2, -2, 1, 0, -2, 2, -1, 0, 2, -2, 1, 0, -1, 2, -1, 0],
+      clipPath: ["inset(0 0 100% 0)", "inset(12% 0 72% 0)", "inset(0 60% 0 0)", "inset(0 0 100% 0)", "inset(0 0 100% 0)", "inset(58% 0 20% 0)", "inset(20% 0 55% 0)", "inset(0 0 100% 0)", "inset(0 0 100% 0)", "inset(32% 0 48% 0)", "inset(0 0 0 68%)", "inset(0 0 100% 0)", "inset(0 0 100% 0)", "inset(70% 0 8% 0)", "inset(24% 58% 28% 0)", "inset(0 0 100% 0)", "inset(0 0 100% 0)"],
+      transition: { duration: 3, times: glitchTimes, ease: "linear" },
+    },
+  });
+  const portraitGlitchVariants = {
+    rest: { x: 0, y: 0, rotate: 0, scale: 1 },
+    glitch: {
+      x: [0, -3, 3, -2, 0, 2, -3, 1, 0, -4, 3, -1, 0, 2, -2, 1, 0],
+      y: [0, 1, -1, 2, 0, -1, 2, -1, 0, 2, -2, 1, 0, -1, 1, -1, 0],
+      rotate: [0, -0.5, 0.4, 0, 0, 0.5, -0.4, 0, 0, -0.6, 0.5, 0, 0, 0.4, -0.3, 0, 0],
+      scale: [1, 1.015, 0.995, 1, 1, 0.99, 1.012, 1, 1, 1.018, 0.99, 1, 1, 0.995, 1.01, 1, 1],
+      transition: { duration: 3, times: glitchTimes, ease: "linear" },
+    },
+  };
+  const scanlineVariants = {
+    rest: { opacity: 0 },
+    glitch: {
+      opacity: [0, 0.55, 0, 0, 0, 0.4, 0, 0, 0, 0.65, 0, 0, 0, 0.35, 0, 0, 0],
+      transition: { duration: 3, times: glitchTimes, ease: "linear" },
+    },
+  };
   return (
-    <div className="reveal" onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
-      <img src="/nabun.png" alt="Portrait" />
+    <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: true, amount: 0.35 }} onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
+      <motion.img src="/nabun.png" alt="Portrait" variants={portraitGlitchVariants} />
       <motion.img src="/spiderman.jpg" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
-    </div>
+      <motion.img src="/nabun.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
+      <motion.img src="/nabun.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
+      <motion.div className="glitch-scanlines" aria-hidden="true" variants={scanlineVariants} />
+    </motion.div>
   );
 }
 
