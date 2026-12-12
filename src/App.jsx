@@ -6,8 +6,8 @@ const ME = {
   first: "David Jake M.", last: "Aquino",
   bio: "Information Technology graduate specializing in mobile and web application development. I build practical full-stack systems for community services, inventory, e-commerce, and attendance management.",
   education: [
-    ["National University Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 2026"],
-    ["Batangas College of Arts and Sciences Inc.", "Senior High School, STEM Strand", "June 2020"],
+    ["National University Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 2026", null, "/nulogo.png"],
+    ["Batangas College of Arts and Sciences Inc.", "Senior High School, STEM Strand", "June 2020", null, "/bcaslogo.png"],
   ],
   experience: [
     [
@@ -19,6 +19,7 @@ const ME = {
         "Troubleshot PCs, internet connectivity, and other IT equipment.",
         "Set up and maintained event sound systems and supported day-to-day IT operations.",
       ],
+      "/lgulogo.png",
     ],
     [
       "SPES – Special Program for Employment of Students",
@@ -28,6 +29,7 @@ const ME = {
         "Printed, sorted, and organized official documents.",
         "Handled filing, document preparation, and general administrative support.",
       ],
+      "/lgulogo.png",
     ],
   ],
   skills: [
@@ -174,9 +176,10 @@ function About() {
         {[["Education", ME.education], ["Experience", ME.experience]].map(([h, rows]) => (
           <div key={h}>
             <h4>{h}</h4>
-            {rows.map(([a, b, c, details]) => (
+            {rows.map(([a, b, c, details, logo]) => (
               <motion.div key={a} className="row" initial={{ opacity: 0.25 }} whileInView={{ opacity: 1 }} viewport={{ amount: 0.9 }}>
-                <b>{a}</b><span>{b}</span><small>{c}</small>
+                <div className="row-title">{logo && <img className="row-logo" src={logo} alt={`${a} logo`} />}<b>{a}</b></div>
+                <span>{b}</span><small>{c}</small>
                 {details && <ul className="row-details">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>}
               </motion.div>
             ))}
