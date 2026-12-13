@@ -117,7 +117,7 @@ function Reveal() {
       x: [0, direction * 16, direction * -11, direction * 5, 0, direction * -13, direction * 11, direction * -6, 0, direction * 18, direction * -12, direction * 8, 0, direction * 10, direction * -7, direction * 3, 0],
       y: [0, 2, -2, 1, 0, -2, 2, -1, 0, 2, -2, 1, 0, -1, 2, -1, 0],
       clipPath: ["inset(0 0 100% 0)", "inset(12% 0 72% 0)", "inset(0 60% 0 0)", "inset(0 0 100% 0)", "inset(0 0 100% 0)", "inset(58% 0 20% 0)", "inset(20% 0 55% 0)", "inset(0 0 100% 0)", "inset(0 0 100% 0)", "inset(32% 0 48% 0)", "inset(0 0 0 68%)", "inset(0 0 100% 0)", "inset(0 0 100% 0)", "inset(70% 0 8% 0)", "inset(24% 58% 28% 0)", "inset(0 0 100% 0)", "inset(0 0 100% 0)"],
-      transition: { duration: 3, times: glitchTimes, ease: "linear" },
+      transition: { duration: 3, times: glitchTimes, ease: "linear", repeat: Infinity, repeatType: "loop", repeatDelay: 3 },
     },
   });
   const portraitGlitchVariants = {
@@ -127,23 +127,17 @@ function Reveal() {
       y: [0, 1, -1, 2, 0, -1, 2, -1, 0, 2, -2, 1, 0, -1, 1, -1, 0],
       rotate: [0, -0.5, 0.4, 0, 0, 0.5, -0.4, 0, 0, -0.6, 0.5, 0, 0, 0.4, -0.3, 0, 0],
       scale: [1, 1.015, 0.995, 1, 1, 0.99, 1.012, 1, 1, 1.018, 0.99, 1, 1, 0.995, 1.01, 1, 1],
-      transition: { duration: 3, times: glitchTimes, ease: "linear" },
-    },
-  };
-  const scanlineVariants = {
-    rest: { opacity: 0 },
-    glitch: {
-      opacity: [0, 0.55, 0, 0, 0, 0.4, 0, 0, 0, 0.65, 0, 0, 0, 0.35, 0, 0, 0],
-      transition: { duration: 3, times: glitchTimes, ease: "linear" },
+      transition: { duration: 3, times: glitchTimes, ease: "linear", repeat: Infinity, repeatType: "loop", repeatDelay: 3 },
     },
   };
   return (
-    <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: true, amount: 0.35 }} onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
-      <motion.img src="/djpic.png" alt="Portrait" variants={portraitGlitchVariants} />
-      <motion.img src="/spiderman.jpg" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
-      <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
-      <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
-      <motion.div className="glitch-scanlines" aria-hidden="true" variants={scanlineVariants} />
+    <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: false, amount: 0.35 }}>
+      <div className="portrait-stack" onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
+        <motion.img src="/djpic.png" alt="Portrait of David Jake Aquino" variants={portraitGlitchVariants} />
+        <motion.img src="/spiderman.jpg" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
+        <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
+        <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
+      </div>
     </motion.div>
   );
 }
