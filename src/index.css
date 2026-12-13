@@ -14,7 +14,7 @@ h1,h2,h3,.name{font-family:Syne,sans-serif;font-weight:800}
 .hero-copy{position:absolute;z-index:2;top:47%;left:max(7vw,calc((100vw - 1320px)/2));transform:translateY(-46%);width:min(46%,620px)}
 .eyebrow{display:flex;align-items:center;gap:10px;color:#a8b8dc;font-size:12px;font-weight:700;letter-spacing:.18em}
 .eyebrow span{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 16px var(--cyan)}
-.hero-copy h1{max-width:620px;margin:18px 0;font-size:clamp(40px,4.4vw,62px);line-height:1.04;letter-spacing:-.05em}
+.hero-copy h1{max-width:620px;margin:18px 0;font-size:clamp(40px,4.4vw,62px);line-height:1.04;letter-spacing:-.02em}
 .hero-copy h1 em{color:#93aaff;font-style:normal;text-shadow:0 0 36px #5b7cff35}
 .hero-description{max-width:46ch;color:var(--muted);font-size:clamp(15px,1.35vw,18px);line-height:1.75}
 .hero-actions{display:flex;align-items:center;gap:24px;margin-top:30px}

@@ -579,8 +579,8 @@ function MovableId() {
         </div>
         <div className="hero-copy">
           <p className="eyebrow"><span /> PORTFOLIO • 2026</p>
-          <h1>Building useful things for a <em>digital world.</em></h1>
-          <p className="hero-description">I’m David Jake Aquino — an IT graduate focused on thoughtful web applications and practical technology.</p>
+          <h1>Have an idea? Let’s bring it to <em>life.</em></h1>
+          <p className="hero-description">I enjoy turning ideas into websites and apps that are practical, thoughtful, and easy to use.</p>
           <div className="hero-actions">
             <a className="btn" href="#portfolio">Explore my work <span aria-hidden="true">↗</span></a>
             <a className="hero-link" href="#about">More about me <span aria-hidden="true">↓</span></a>
