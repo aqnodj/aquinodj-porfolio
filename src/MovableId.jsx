@@ -2,6 +2,27 @@ import { useEffect, useRef, useState } from "react";
 
 export const NAV = ["home", "about", "portfolio", "contact"];
 
+export function ThemeToggle({ theme, onToggle }) {
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={onToggle}
+      aria-label={`Switch to ${nextTheme} mode`}
+      title={`Switch to ${nextTheme} mode`}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {theme === "dark" ? (
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
+        ) : (
+          <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+        )}
+      </svg>
+    </button>
+  );
+}
+
 const initialDetails = {
   name: "David Jake M. Aquino",
   sn: "2022-182059",
@@ -34,7 +55,7 @@ function fitText(ctx, text, maxWidth, size, weight) {
   }
 }
 
-function MovableId() {
+function MovableId({ theme, onToggleTheme }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const redrawRef = useRef(null);
@@ -553,11 +574,14 @@ function MovableId() {
         <div className="hero-glow" aria-hidden="true" />
         <div className="mobile-id-header" aria-label="Portfolio header">
           <span>Deej</span>
-          <button type="button" aria-label="Toggle navigation menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(open => !open)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
+          <div className="mobile-header-actions">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <button type="button" className="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(open => !open)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
           {mobileMenuOpen && (
             <div className="mobile-menu-overlay">
               <button className="mobile-menu-scrim" type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} />

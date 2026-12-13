@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
-import MovableId, { NAV } from "./MovableId.jsx";
+import MovableId, { NAV, ThemeToggle } from "./MovableId.jsx";
 
 /* ---- EDIT YOUR CONTENT HERE ---- */
 const ME = {
@@ -91,7 +91,7 @@ function useActive() {
   return a;
 }
 
-function Nav({ active }) {
+function Nav({ active, theme, onToggleTheme }) {
   return (
     <nav className="nav">
       {NAV.map(id => (
@@ -100,6 +100,7 @@ function Nav({ active }) {
           <span>{id[0].toUpperCase() + id.slice(1)}</span>
         </a>
       ))}
+      <ThemeToggle theme={theme} onToggle={onToggleTheme} />
     </nav>
   );
 }
@@ -134,7 +135,7 @@ function Reveal() {
     <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: false, amount: 0.35 }}>
       <div className="portrait-stack" onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
         <motion.img src="/djpic.png" alt="Portrait of David Jake Aquino" variants={portraitGlitchVariants} />
-        <motion.img src="/spiderman.jpg" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
+        <motion.img src="/spiderman.png" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
         <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
         <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
       </div>
@@ -267,5 +268,12 @@ function Contact() {
 
 export default function App() {
   const active = useActive();
-  return (<><Nav active={active} /><MovableId /><About /><Portfolio /><Contact /></>);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    window.localStorage.setItem("portfolio-theme", nextTheme);
+    setTheme(nextTheme);
+  };
+  return (<><Nav active={active} theme={theme} onToggleTheme={toggleTheme} /><MovableId theme={theme} onToggleTheme={toggleTheme} /><About /><Portfolio /><Contact /></>);
 }
