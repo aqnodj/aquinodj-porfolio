@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 import MovableId, { NAV, ThemeToggle } from "./MovableId.jsx";
+import SplashScreen from "./SplashScreen.jsx";
 
 /* ---- EDIT YOUR CONTENT HERE ---- */
 const ME = {
@@ -275,5 +276,5 @@ export default function App() {
     window.localStorage.setItem("portfolio-theme", nextTheme);
     setTheme(nextTheme);
   };
-  return (<><Nav active={active} theme={theme} onToggleTheme={toggleTheme} /><MovableId theme={theme} onToggleTheme={toggleTheme} /><About /><Portfolio /><Contact /></>);
+  return (<><div id="page"><Nav active={active} theme={theme} onToggleTheme={toggleTheme} /><MovableId theme={theme} onToggleTheme={toggleTheme} /><About /><Portfolio /><Contact /></div><SplashScreen /></>);
 }
