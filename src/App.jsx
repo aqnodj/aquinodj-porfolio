@@ -51,23 +51,23 @@ const ME = {
 const PROJECTS = [
   {
     title: "Lumanglipa Smartcity System",
-    type: "Capstone Project",
-    description: "Laravel barangay management platform with resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot.",
+    type: "Full-Stack Developer · Capstone Project",
+    description: "David developed this Laravel barangay management platform as a full-stack developer, including resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot.",
   },
   {
     title: "ICT Inventory Management System",
     type: "Full-Stack Developer",
-    description: "Inventory system with frontend, backend, database integration, and CRUD tools for tracking ICT equipment.",
+    description: "David developed this full-stack inventory system with frontend, backend, database integration, and CRUD tools for tracking ICT equipment.",
   },
   {
     title: "RedStore — Shoe Store E-Commerce Website",
-    type: "E-Commerce Website",
-    description: "Responsive online store with product catalog, shopping cart, checkout, Stripe payments, and database management.",
+    type: "Full-Stack Developer · E-Commerce Website",
+    description: "David developed this full-stack responsive shoe store with a product catalog, shopping cart, checkout, Stripe payments, and database management.",
   },
   {
     title: "Attendance Management System with Face Recognition",
-    type: "Web Application",
-    description: "Web-based attendance system using a cloud facial-recognition API for identity verification.",
+    type: "Full-Stack Developer · Web Application",
+    description: "David developed this full-stack web-based attendance system using a cloud facial-recognition API for identity verification.",
   },
 ];
 const CERTIFICATIONS = [

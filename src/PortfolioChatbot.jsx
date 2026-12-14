@@ -8,34 +8,55 @@ function findProject(projects, keywords) {
 }
 
 function getReply(query, profile, projects, certifications) {
-  const text = query.toLowerCase();
+  const text = query
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
   const email = profile.socials.find(social => social.label === "Email");
   const project = findProject(projects, ["lumanglipa", "smartcity", "smart city"]);
   const inventory = findProject(projects, ["inventory"]);
   const store = findProject(projects, ["redstore", "e-commerce", "ecommerce", "shoe store"]);
   const attendance = findProject(projects, ["attendance", "face recognition"]);
 
-  if (/(lumanglipa|smart ?city|capstone|barangay|ai chatbot)/.test(text) && project) {
+  if (/^(hi|hello|hey|kamusta|kumusta|good (morning|afternoon|evening)|magandang)/.test(text)) {
     return {
-      text: `${project.title} is David's capstone project, built with Laravel for barangay services. It includes resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot. The portfolio doesn't specify his individual responsibilities.`,
+      text: "Hi! I'm David's portfolio assistant. You can ask me about his projects, skills, experience, education, certifications, CV, or contact details.",
+    };
+  }
+  if (/^(thanks|thank you|salamat|maraming salamat)/.test(text)) {
+    return { text: "You're welcome! If you have another question about David or his work, just ask." };
+  }
+  if (/((how|kumusta|kamusta) (are you|ka)|how is it going)/.test(text)) {
+    return { text: "I'm ready to help! Ask me about David's projects, skills, experience, education, or contact details." };
+  }
+  if (/((what|who) (is|are) you|what can you do|who am i talking to|sino ka|ano ang kaya mo)/.test(text)) {
+    return {
+      text: "I'm David's portfolio assistant. I can answer questions about his background, projects, technical skills, experience, education, certifications, CV, and contact information.",
+    };
+  }
+  if (/(lumanglipa|lumang lipa|smart ?city|capstone|barangay|ai chatbot)/.test(text) && project) {
+    return {
+      text: `${project.title} is David's capstone project, where he served as a full-stack developer. It is built with Laravel and includes barangay resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot.`,
       action: { label: "View projects", href: "#portfolio" },
     };
   }
   if (/(inventory|ict equipment)/.test(text) && inventory) {
     return {
-      text: `${inventory.title} is listed as a full-stack project. It includes frontend and backend development, database integration, and CRUD tools for tracking ICT equipment. David also lists independently developing an ICT inventory system during his municipal IT internship.`,
+      text: `${inventory.title} is David's full-stack project. He handled the frontend and backend development, database integration, and CRUD tools for tracking ICT equipment. He also independently developed an ICT inventory system during his municipal IT internship.`,
       action: { label: "View projects", href: "#portfolio" },
     };
   }
-  if (/(redstore|stripe|e-?commerce|shoe store)/.test(text) && store) {
+  if (/(redstore|stripe|e.?commerce|shoe store)/.test(text) && store) {
     return {
-      text: `${store.title} is a responsive online shoe store with a product catalog, shopping cart, checkout, Stripe payments, and database management.`,
+      text: `${store.title} is David's full-stack e-commerce project. It is a responsive online shoe store with a product catalog, shopping cart, checkout, Stripe payments, and database management.`,
       action: { label: "View projects", href: "#portfolio" },
     };
   }
   if (/(attendance|face recognition|facial recognition)/.test(text) && attendance) {
     return {
-      text: `${attendance.title} is a web-based attendance system that uses a cloud facial-recognition API for identity verification. The portfolio doesn't name the API.`,
+      text: `${attendance.title} is David's full-stack web project. It uses a cloud facial-recognition API for identity verification. The portfolio doesn't name the API.`,
       action: { label: "View projects", href: "#portfolio" },
     };
   }
@@ -70,10 +91,18 @@ function getReply(query, profile, projects, certifications) {
     const education = profile.education.map(([school, course, date]) => `• ${course} — ${school} (${date})`).join("\n");
     return { text: `David's education:\n${education}` };
   }
-  if (/(contact|email|phone|linkedin|reach|message|hire|hire you)/.test(text)) {
+  if (/(contact|email|phone|linkedin|github|reach|message|hire|hire you|kontak|makipag ugnayan)/.test(text)) {
+    const phone = profile.socials.find(social => social.label === "Phone");
+    const linkedin = profile.socials.find(social => social.label === "LinkedIn");
+    const github = profile.socials.find(social => social.label === "GitHub");
+    const extraLinks = [
+      phone ? `Phone: ${phone.href.replace("tel:", "")}` : null,
+      linkedin ? `LinkedIn: ${linkedin.href}` : null,
+      github ? `GitHub: ${github.href}` : null,
+    ].filter(Boolean).join("\n");
     return {
       text: email
-        ? `Email David at ${email.href.replace("mailto:", "")}. You can find his phone, LinkedIn, and GitHub links in the Contact section.`
+        ? `Email David at ${email.href.replace("mailto:", "")}.${extraLinks ? `\n${extraLinks}` : ""}`
         : "You can use the Contact section to find David's contact links.",
       action: email
         ? { label: "Email David", href: email.href }
@@ -88,7 +117,7 @@ function getReply(query, profile, projects, certifications) {
   }
   if (/(skill|technology|tech stack|laravel|php|python|java|javascript|mysql|firebase)/.test(text)) {
     return {
-      text: `David lists these technical skills: ${profile.skills.join(", ")}. His relevant coursework includes mobile and web development, database management, and information security.`,
+      text: `David lists these technical skills: ${profile.skills.join(", ")}. His relevant coursework includes ${(profile.coursework || ["mobile and web development", "database management", "information security"]).join(", ").toLowerCase()}.`,
       action: { label: "Read about David", href: "#about" },
     };
   }
