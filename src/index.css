@@ -70,6 +70,11 @@ h1,h2,h3,.name{font-family:Syne,sans-serif;font-weight:800}
 .theme-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-toggle:hover{border-color:var(--blue);background:var(--surface-hover)}
 .nav .theme-toggle{margin-left:4px}
+.music-toggle{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid #1877ff55;border-radius:50%;background:#030916;color:#82bdff;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.music-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.music-toggle:hover,.music-toggle.is-playing{border-color:#1681ff;background:#0759d329;color:#fff;box-shadow:0 0 16px #087cff55}
+.nav .music-toggle{margin-left:4px}
+.music-error{position:fixed;z-index:100;right:18px;bottom:18px;max-width:min(360px,calc(100vw - 36px));padding:10px 14px;border:1px solid #1877ff66;border-radius:12px;background:#030916ed;color:#c5dcff;font-size:13px;box-shadow:0 8px 24px #0005}
 .pill{position:absolute;inset:0;background:var(--pill-background);border-radius:99px;box-shadow:0 5px 18px var(--pill-shadow)}
 .nav .pill{background:linear-gradient(135deg,#087cff,#0756e9);box-shadow:0 0 18px #087cff88}
 .nav .pill,.tabs .pill{position:absolute;z-index:0}.nav a>span:last-child,.tabs button>span:last-child{position:relative;z-index:1}
@@ -168,7 +173,8 @@ input,textarea{font:inherit;padding:12px 14px;border:1px solid var(--control-bor
   .hero-figure{left:0;top:10%;width:100%;height:78%;opacity:.2}
   .mobile-id-header{position:absolute;z-index:4;top:0;left:18px;right:18px;height:72px;display:flex;align-items:center;justify-content:flex-start;color:var(--mobile-menu-text);font:800 18px "DM Sans",sans-serif;letter-spacing:.01em}
   .mobile-header-actions{position:absolute;right:0;display:flex;align-items:center;gap:8px}
-  .mobile-header-actions .theme-toggle,.mobile-menu-toggle{width:44px;height:44px;border:1px solid var(--control-shadow);border-radius:50%;background:var(--mobile-control-background);color:var(--mobile-menu-text);box-shadow:0 10px 30px #0002;backdrop-filter:blur(12px);cursor:pointer}
+  .mobile-header-actions .theme-toggle,.mobile-header-actions .music-toggle,.mobile-menu-toggle{width:44px;height:44px;border:1px solid var(--control-shadow);border-radius:50%;background:var(--mobile-control-background);color:var(--mobile-menu-text);box-shadow:0 10px 30px #0002;backdrop-filter:blur(12px);cursor:pointer}
+  .music-error{right:12px;bottom:12px;font-size:12px}
   .mobile-menu-toggle{display:grid;place-items:center}
   .mobile-menu-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
   .mobile-menu-overlay{position:fixed;inset:0;z-index:60}

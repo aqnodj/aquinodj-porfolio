@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
-import MovableId, { NAV, ThemeToggle } from "./MovableId.jsx";
+import MovableId, { NAV, MusicToggle, ThemeToggle } from "./MovableId.jsx";
 import SplashScreen from "./SplashScreen.jsx";
 
 /* ---- EDIT YOUR CONTENT HERE ---- */
@@ -92,7 +92,7 @@ function useActive() {
   return a;
 }
 
-function Nav({ active, theme, onToggleTheme }) {
+function Nav({ active, theme, onToggleTheme, musicPlaying, onToggleMusic }) {
   return (
     <nav className="nav">
       <a className="nav-brand" href="#home" aria-label="Aquino home">
@@ -104,6 +104,7 @@ function Nav({ active, theme, onToggleTheme }) {
           <span>{id[0].toUpperCase() + id.slice(1)}</span>
         </a>
       ))}
+      <MusicToggle playing={musicPlaying} onToggle={onToggleMusic} />
       <ThemeToggle theme={theme} onToggle={onToggleTheme} />
     </nav>
   );
@@ -298,12 +299,49 @@ function Contact() {
 
 export default function App() {
   const active = useActive();
+  const audioRef = useRef(null);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicError, setMusicError] = useState("");
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = 0.25;
+  }, []);
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = nextTheme;
     window.localStorage.setItem("portfolio-theme", nextTheme);
     setTheme(nextTheme);
   };
-  return (<><div id="page"><Nav active={active} theme={theme} onToggleTheme={toggleTheme} /><MovableId theme={theme} onToggleTheme={toggleTheme} /><About /><Portfolio /><Contact /></div><SplashScreen /></>);
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!audio.paused) {
+      audio.pause();
+      audio.currentTime = 0;
+      setMusicPlaying(false);
+      setMusicError("");
+      return;
+    }
+    try {
+      await audio.play();
+      setMusicPlaying(true);
+      setMusicError("");
+    } catch (error) {
+      console.error("Unable to play /music/ohyeah.mp3.", error);
+      setMusicPlaying(false);
+      setMusicError("Unable to play public/music/ohyeah.mp3. Check that the audio file is valid.");
+    }
+  };
+  return (
+    <>
+      <audio ref={audioRef} src="/music/ohyeah.mp3" preload="none" loop />
+      {musicError && <p className="music-error" role="status">{musicError}</p>}
+      <div id="page">
+        <Nav active={active} theme={theme} onToggleTheme={toggleTheme} musicPlaying={musicPlaying} onToggleMusic={toggleMusic} />
+        <MovableId theme={theme} onToggleTheme={toggleTheme} musicPlaying={musicPlaying} onToggleMusic={toggleMusic} />
+        <About /><Portfolio /><Contact />
+      </div>
+      <SplashScreen />
+    </>
+  );
 }

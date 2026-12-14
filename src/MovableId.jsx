@@ -23,6 +23,26 @@ export function ThemeToggle({ theme, onToggle }) {
   );
 }
 
+export function MusicToggle({ playing, onToggle }) {
+  return (
+    <button
+      type="button"
+      className={`music-toggle${playing ? " is-playing" : ""}`}
+      onClick={onToggle}
+      aria-label={playing ? "Turn music off" : "Play background music"}
+      aria-pressed={playing}
+      title={playing ? "Turn music off" : "Play background music"}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 18V5l10-2v13" />
+        <circle cx="6.5" cy="18" r="2.5" />
+        <circle cx="16.5" cy="16" r="2.5" />
+        {!playing && <path d="m4 4 16 16" />}
+      </svg>
+    </button>
+  );
+}
+
 const initialDetails = {
   name: "David Jake M. Aquino",
   sn: "2022-182059",
@@ -55,7 +75,7 @@ function fitText(ctx, text, maxWidth, size, weight) {
   }
 }
 
-function MovableId({ theme, onToggleTheme }) {
+function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const redrawRef = useRef(null);
@@ -576,6 +596,7 @@ function MovableId({ theme, onToggleTheme }) {
         <div className="mobile-id-header" aria-label="Portfolio header">
           <span>Deej</span>
           <div className="mobile-header-actions">
+            <MusicToggle playing={musicPlaying} onToggle={onToggleMusic} />
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <button type="button" className="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(open => !open)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
