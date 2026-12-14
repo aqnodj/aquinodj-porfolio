@@ -473,44 +473,178 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       flip += (flipTarget - flip) * 0.14;
     }
 
-    function drawStrap() {
-      const strap = points.slice(0, ROPE_N);
-      const path = () => {
-        ctx.beginPath();
-        ctx.moveTo(strap[0].x, strap[0].y);
-        for (let i = 1; i < strap.length; i++) ctx.lineTo(strap[i].x, strap[i].y);
-      };
-      const strapWidth = Math.max(16, cardWidth * 0.115);
-      ctx.lineCap = "butt";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = GOLD;
-      ctx.lineWidth = strapWidth + 3;
-      path();
-      ctx.stroke();
-      ctx.strokeStyle = BLUE;
-      ctx.lineWidth = strapWidth;
-      path();
-      ctx.stroke();
-      for (let i = 0; i < strap.length - 1; i++) {
-        const a = strap[i];
-        const b = strap[i + 1];
-        ctx.save();
-        ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
-        ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-        ctx.fillStyle = "#fff";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const text = i % 2 ? "UNIVERSITY" : "NATIONAL";
-        fitText(ctx, text, segmentLength * 0.82, strapWidth * 0.5, "800");
-        ctx.fillText(text, 0, 0);
-        ctx.restore();
+    function hash(n) {
+      const value = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return value - Math.floor(value);
+    }
+
+    function sampleWebPath() {
+      const web = points.slice(0, ROPE_N);
+      const samples = [];
+      const stepsPerSegment = 7;
+      for (let i = 0; i < web.length - 1; i++) {
+        const p0 = web[Math.max(0, i - 1)];
+        const p1 = web[i];
+        const p2 = web[i + 1];
+        const p3 = web[Math.min(web.length - 1, i + 2)];
+        for (let j = 0; j < stepsPerSegment; j++) {
+          const t = j / stepsPerSegment;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          samples.push({
+            x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+            y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+          });
+        }
       }
+      samples.push({ x: web[web.length - 1].x, y: web[web.length - 1].y });
+      return samples;
+    }
+
+    function drawWeb() {
+      const web = sampleWebPath();
+      const length = web.length;
+      const time = performance.now() / 1000;
+      for (let i = 0; i < length; i++) {
+        const previous = web[Math.max(0, i - 1)];
+        const next = web[Math.min(length - 1, i + 1)];
+        const dx = next.x - previous.x;
+        const dy = next.y - previous.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        const point = web[i];
+        point.nx = -dy / distance;
+        point.ny = dx / distance;
+        point.progress = i / (length - 1);
+        const lump = 0.65 + 0.75 * hash(Math.floor(point.progress * 28)) + 0.2 * Math.sin(point.progress * 45 + time * 1.6);
+        point.width = (1.3 + 3.8 * (1 - point.progress)) * lump;
+      }
+      const pass = (shift, color, lineWidth) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let fiber = 0; fiber < 5; fiber++) {
+          ctx.beginPath();
+          for (let i = 0; i < length; i++) {
+            const point = web[i];
+            const offset = point.width * (0.8 * Math.sin(point.progress * 58 + fiber * 1.3) + 0.9 * (hash(i * 7.3 + fiber * 11) - 0.5));
+            const x = point.x + point.nx * offset + shift;
+            const y = point.y + point.ny * offset;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        for (let i = 1; i < length - 1; i++) {
+          if (hash(i * 2.9) < 0.45) continue;
+          const point = web[i];
+          const start = (hash(i * 5.1) - 0.5) * 2;
+          const end = (hash(i * 8.7) - 0.5) * 2;
+          ctx.moveTo(point.x + point.nx * point.width * start + shift, point.y + point.ny * point.width * start);
+          ctx.lineTo(
+            point.x + point.nx * point.width * end + point.ny * 3.2 + shift,
+            point.y + point.ny * point.width * end - point.nx * 3.2
+          );
+        }
+        ctx.stroke();
+      };
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      pass(1.4, "rgba(255,135,45,.55)", 0.9);
+      pass(-1.4, "rgba(55,135,255,.85)", 1);
+      ctx.shadowColor = "rgba(120,190,255,.95)";
+      ctx.shadowBlur = 11;
+      pass(0, "rgba(232,247,255,.9)", 0.7);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(200,230,255,.55)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      web.forEach((point, i) => i ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+      ctx.stroke();
+      for (let k = 0; k < 9; k++) {
+        const point = web[Math.floor(hash(k * 3.3) * (length - 2)) + 1];
+        const twinkle = 0.5 + 0.5 * Math.sin(time * 3 + k * 2.1);
+        const radius = 1.2 + 2.4 * twinkle;
+        const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * 3);
+        glow.addColorStop(0, `rgba(255,255,255,${0.55 + 0.4 * twinkle})`);
+        glow.addColorStop(1, "rgba(120,180,255,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawWebAttachment() {
+      const branches = [];
+      for (let k = 0; k < 5; k++) {
+        branches.push([
+          Math.PI / 2 + (k - 2) * 0.28 + (hash(k * 4.4) - 0.5) * 0.16,
+          cardHeight * 0.012 + hash(k * 9.1) * cardHeight * 0.025,
+        ]);
+      }
+      const strokeBranches = (shift, color, lineWidth) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        branches.forEach(([angle, branchLength], k) => {
+          let x = shift;
+          let y = 0;
+          let direction = angle;
+          ctx.moveTo(x, y);
+          for (let j = 1; j <= 4; j++) {
+            direction += (hash(k * 13 + j * 3.7) - 0.5) * 0.9;
+            x += Math.cos(direction) * branchLength / 4;
+            y += Math.sin(direction) * branchLength / 4;
+            ctx.lineTo(x, y);
+            if (j === 2) {
+              ctx.moveTo(x, y);
+              ctx.lineTo(x + Math.cos(direction + 0.7) * branchLength * 0.12, y + Math.sin(direction + 0.7) * branchLength * 0.12);
+              ctx.moveTo(x, y);
+            }
+          }
+        });
+        ctx.stroke();
+      };
+      const knot = (shift, color) => {
+        ctx.fillStyle = color;
+        for (let k = 0; k < 8; k++) {
+          const angle = hash(k * 2.2) * Math.PI * 2;
+          const radius = hash(k * 5.7) * 3.5;
+          ctx.beginPath();
+          ctx.ellipse(
+            shift + Math.cos(angle) * radius * 0.8,
+            Math.sin(angle) * radius * 0.9 + 2,
+            0.7 + hash(k) * 1.3,
+            0.5 + hash(k * 3),
+            hash(k * 6) * 3,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+      };
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      strokeBranches(1.2, "rgba(255,135,45,.4)", 0.8);
+      strokeBranches(-1.2, "rgba(55,135,255,.65)", 0.9);
+      ctx.shadowColor = "rgba(120,190,255,.95)";
+      ctx.shadowBlur = 5;
+      strokeBranches(0, "rgba(232,247,255,.75)", 0.65);
+      knot(1.3, "rgba(255,135,45,.35)");
+      knot(-1.3, "rgba(55,135,255,.55)");
+      knot(0, "rgba(232,247,255,.7)");
+      ctx.restore();
     }
 
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      drawStrap();
+      drawWeb();
       const { anchor, angle } = cardTransform();
       ctx.save();
       ctx.translate(anchor.x, anchor.y);
@@ -532,16 +666,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       roundedRect(ctx, -cardWidth / 2, -cardHeight * 0.04, cardWidth, cardHeight, cardWidth * 0.05);
       ctx.fill();
       ctx.restore();
-      ctx.fillStyle = "#c9ced8";
-      ctx.strokeStyle = "#7d8597";
-      ctx.lineWidth = 1.5;
-      roundedRect(ctx, -7, -12, 14, 18, 4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -1, 3, 0, 7);
-      ctx.fillStyle = "#4a5266";
-      ctx.fill();
+      drawWebAttachment();
       ctx.restore();
     }
 

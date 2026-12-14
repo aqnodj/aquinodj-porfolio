@@ -253,7 +253,6 @@ function Portfolio() {
               </button>
             ))}
           </div>
-          <p className="drag-hint"><span aria-hidden="true">↔</span> Drag or swipe to explore</p>
         </div>
         <div ref={wrap} className="car" aria-live="polite">
           <AnimatePresence mode="wait">
