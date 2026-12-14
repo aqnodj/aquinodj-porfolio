@@ -748,7 +748,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
           )}
         </div>
         <div className="hero-copy">
-          <p className="eyebrow"><span /> PORTFOLIO • 2026</p>
+          <p className="eyebrow"><span /> MY PORTFOLIO</p>
           <h1>Have an idea? Let’s bring it to <em>life.</em></h1>
           <p className="hero-description">I enjoy turning ideas into websites and apps that are practical, thoughtful, and easy to use.</p>
           <div className="hero-actions">

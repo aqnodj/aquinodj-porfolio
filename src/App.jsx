@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 import MovableId, { NAV, MusicToggle, ThemeToggle } from "./MovableId.jsx";
+import PortfolioChatbot from "./PortfolioChatbot.jsx";
 import SplashScreen from "./SplashScreen.jsx";
 
 /* ---- EDIT YOUR CONTENT HERE ---- */
@@ -340,6 +341,7 @@ export default function App() {
         <MovableId theme={theme} onToggleTheme={toggleTheme} musicPlaying={musicPlaying} onToggleMusic={toggleMusic} />
         <About /><Portfolio /><Contact />
       </div>
+      <PortfolioChatbot profile={ME} projects={PROJECTS} certifications={CERTIFICATIONS} />
       <SplashScreen />
     </>
   );
