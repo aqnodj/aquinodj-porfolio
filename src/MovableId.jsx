@@ -592,7 +592,6 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
     <section id="home" className="hero">
       <div className="hero-stage" ref={stageRef}>
         <div className="hero-glow" aria-hidden="true" />
-        <img className="hero-figure" src="/spiderman2.jpg" alt="" aria-hidden="true" />
         <div className="mobile-id-header" aria-label="Portfolio header">
           <span>Deej</span>
           <div className="mobile-header-actions">
