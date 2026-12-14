@@ -110,6 +110,7 @@ function Reveal() {
   const x = useMotionValue(-400), y = useMotionValue(-400), r = useMotionValue(1);
   const sx = useSpring(x, { stiffness: 260, damping: 28 }), sy = useSpring(y, { stiffness: 260, damping: 28 }), sr = useSpring(r, { stiffness: 200, damping: 22 });
   const mask = useMotionTemplate`radial-gradient(circle ${sr}px at ${sx}px ${sy}px, #000 55%, transparent 100%)`;
+  const portraitMask = useMotionTemplate`radial-gradient(circle ${sr}px at ${sx}px ${sy}px, transparent 55%, #000 100%), linear-gradient(to bottom, #000 80%, transparent 100%)`;
   const move = e => { const b = e.currentTarget.getBoundingClientRect(); x.set(e.clientX - b.left); y.set(e.clientY - b.top); };
   const glitchTimes = [0, 0.04, 0.08, 0.11, 0.26, 0.29, 0.33, 0.36, 0.51, 0.54, 0.58, 0.62, 0.75, 0.78, 0.82, 0.86, 1];
   const glitchVariants = direction => ({
@@ -135,7 +136,7 @@ function Reveal() {
   return (
     <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: false, amount: 0.35 }}>
       <div className="portrait-stack" onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
-        <motion.img src="/djpic.png" alt="Portrait of David Jake Aquino" variants={portraitGlitchVariants} />
+        <motion.img src="/djpic.png" alt="Portrait of David Jake Aquino" variants={portraitGlitchVariants} style={{ WebkitMaskImage: portraitMask, maskImage: portraitMask, WebkitMaskComposite: "source-in", maskComposite: "intersect" }} />
         <motion.img src="/spiderman.png" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
         <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
         <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
