@@ -296,7 +296,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       height = bounds.height;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      cardHeight = Math.min(height * (width < 700 ? 0.4 : 0.5), width * 0.88 * 1.58);
+      cardHeight = Math.min(height * (width > height ? 0.58 : width < 700 ? 0.4 : 0.5), width * 0.88 * 1.58);
       cardWidth = cardHeight * 0.63;
       const ropeLength = Math.min(height * 0.28, cardHeight * 0.85);
       segmentLength = ropeLength / (ROPE_N - 1);
