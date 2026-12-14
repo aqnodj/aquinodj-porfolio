@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 import MovableId, { NAV, ThemeToggle } from "./MovableId.jsx";
 import SplashScreen from "./SplashScreen.jsx";
 
@@ -207,31 +207,56 @@ function About() {
 
 function Portfolio() {
   const [tab, setTab] = useState("Projects");
-  const wrap = useRef(), track = useRef(), head = useRef();
+  const wrap = useRef(), track = useRef();
   const [lim, setLim] = useState(0);
-  const { scrollYProgress: p } = useScroll({ target: head, offset: ["start end", "end start"] });
-  const x = useTransform(p, [0, 1], ["35%", "-45%"]);
   useEffect(() => {
     const f = () => setLim(Math.min(0, wrap.current.offsetWidth - track.current.scrollWidth - 8));
     f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f);
   }, [tab]);
   return (
     <section id="portfolio">
-      <div ref={head} className="marquee"><motion.h2 style={{ x }}>Portfolio</motion.h2></div>
+      <header className="portfolio-hero">
+        <motion.div
+          className="portfolio-heading"
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.65, ease: "easeOut" }}
+        >
+          <span className="portfolio-kicker"><i /> MY WORK, 2026</span>
+          <h2>Selected <span>work.</span></h2>
+          <p>Projects that solve real problems, alongside the certifications earned along the way.</p>
+          <div className="portfolio-facts" aria-label="Portfolio contents">
+            <div><b>{String(PROJECTS.length).padStart(2, "0")}</b><span>Projects</span></div>
+            <div><b>{String(CERTIFICATIONS.length).padStart(2, "0")}</b><span>Certifications</span></div>
+          </div>
+        </motion.div>
+      </header>
       <div className="light">
-        <div className="tabs">
-          {FOLDERS.map(([t]) => (
-            <button key={t} onClick={() => setTab(t)} className={tab === t ? "on" : ""}>
-              {tab === t && <motion.span layoutId="tab" className="pill" transition={spring} />}<span>{t}</span>
-            </button>
-          ))}
+        <div className="portfolio-controls">
+          <div className="tabs" role="group" aria-label="Portfolio categories">
+            {FOLDERS.map(([t]) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={tab === t}
+                onClick={() => setTab(t)}
+                className={tab === t ? "on" : ""}
+              >
+                {tab === t && <motion.span layoutId="tab" className="pill" transition={spring} />}
+                <span className="tab-label">{t}</span>
+                <span className="tab-count">{String(ITEMS[t].length).padStart(2, "0")}</span>
+              </button>
+            ))}
+          </div>
+          <p className="drag-hint"><span aria-hidden="true">↔</span> Drag or swipe to explore</p>
         </div>
-        <div ref={wrap} className="car">
+        <div ref={wrap} className="car" aria-live="polite">
           <AnimatePresence mode="wait">
             <motion.div key={tab} ref={track} className="track" drag="x" dragConstraints={{ left: lim, right: 0 }}
               initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -80 }} transition={{ duration: 0.25 }}>
               {ITEMS[tab].map((item, i) => (
-                <motion.article key={item.title} className="card" whileHover={{ y: -8 }}>
+                <motion.article key={item.title} className="card" whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: 0.99 }}>
                   <div className={`thumb${item.image ? " thumb-image" : ""}`} style={item.image ? undefined : { background: `linear-gradient(135deg, hsl(${215 + i * 22} 70% 22%), hsl(${240 + i * 22} 80% 55%))` }}>
                     {item.image && <img src={item.image} alt={`${item.title} certificate`} />}
                   </div>
