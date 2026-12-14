@@ -6,7 +6,7 @@ import SplashScreen from "./SplashScreen.jsx";
 
 /* ---- EDIT YOUR CONTENT HERE ---- */
 const ME = {
-  first: "David Jake M.", last: "Aquino",
+  first: "Deej", last: "Aquino",
   bio: "I’m an Information Technology graduate who enjoys turning real-world needs into useful digital solutions. I build full-stack applications for community services, inventory management, e-commerce, and attendance tracking, with a focus on practical features and straightforward user experiences.",
   education: [
     ["National University Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 2026", null, "/nulogo.png"],
@@ -52,22 +52,22 @@ const PROJECTS = [
   {
     title: "Lumanglipa Smartcity System",
     type: "Full-Stack Developer · Capstone Project",
-    description: "David developed this Laravel barangay management platform as a full-stack developer, including resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot.",
+    description: "Deej developed this Laravel barangay management platform as a full-stack developer, including resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot.",
   },
   {
     title: "ICT Inventory Management System",
     type: "Full-Stack Developer",
-    description: "David developed this full-stack inventory system with frontend, backend, database integration, and CRUD tools for tracking ICT equipment.",
+    description: "Deej developed this full-stack inventory system with frontend, backend, database integration, and CRUD tools for tracking ICT equipment.",
   },
   {
     title: "RedStore — Shoe Store E-Commerce Website",
     type: "Full-Stack Developer · E-Commerce Website",
-    description: "David developed this full-stack responsive shoe store with a product catalog, shopping cart, checkout, Stripe payments, and database management.",
+    description: "Deej developed this full-stack responsive shoe store with a product catalog, shopping cart, checkout, Stripe payments, and database management.",
   },
   {
     title: "Attendance Management System with Face Recognition",
     type: "Full-Stack Developer · Web Application",
-    description: "David developed this full-stack web-based attendance system using a cloud facial-recognition API for identity verification.",
+    description: "Deej developed this full-stack web-based attendance system using a cloud facial-recognition API for identity verification.",
   },
 ];
 const CERTIFICATIONS = [
@@ -141,7 +141,7 @@ function Reveal() {
   return (
     <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: false, amount: 0.35 }}>
       <div className="portrait-stack" onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
-        <motion.img src="/djpic.png" alt="Portrait of David Jake Aquino" variants={portraitGlitchVariants} style={{ WebkitMaskImage: portraitMask, maskImage: portraitMask, WebkitMaskComposite: "source-in", maskComposite: "intersect" }} />
+        <motion.img src="/djpic.png" alt="Portrait of Deej Aquino" variants={portraitGlitchVariants} style={{ WebkitMaskImage: portraitMask, maskImage: portraitMask, WebkitMaskComposite: "source-in", maskComposite: "intersect" }} />
         <motion.img src="/spiderman.png" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
         <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
         <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />

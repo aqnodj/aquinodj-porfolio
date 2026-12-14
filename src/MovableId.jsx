@@ -44,7 +44,7 @@ export function MusicToggle({ playing, onToggle }) {
 }
 
 const initialDetails = {
-  name: "David Jake M. Aquino",
+  name: "Deej Aquino",
   sn: "2022-182059",
   prog: "BS Information Technology",
   col: "National University Lipa",
