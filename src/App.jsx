@@ -141,7 +141,7 @@ function Reveal() {
   };
   return (
     <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: false, amount: 0.35 }}>
-      <div className="portrait-stack" onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
+      <div className="portrait-stack" onContextMenu={e => e.preventDefault()} onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
         <motion.img src="/djpic.png" alt="Portrait of Deej Aquino" variants={portraitGlitchVariants} style={{ WebkitMaskImage: portraitMask, maskImage: portraitMask, WebkitMaskComposite: "source-in", maskComposite: "intersect" }} />
         <motion.img src="/spiderman.png" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
         <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
@@ -174,7 +174,7 @@ function About() {
       <div className="about">
         <div>
           <p className="hi">Hi, I'm</p>
-          <h3 className="name">{ME.first}<br />{ME.last}</h3>
+          <h3 className="name"><span>{ME.first}</span>{" "}<span>{ME.last}</span></h3>
           <div className="about-actions">
             <a className="btn" href="/David-Jake-Aquino-CV.pdf" download="David-Jake-Aquino-CV.pdf">Download CV</a>
             <a className="btn" href="#contact">Contact me</a>
