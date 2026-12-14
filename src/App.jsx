@@ -95,6 +95,9 @@ function useActive() {
 function Nav({ active, theme, onToggleTheme }) {
   return (
     <nav className="nav">
+      <a className="nav-brand" href="#home" aria-label="Aquino home">
+        <img src="/splash-logo.svg" alt="" aria-hidden="true" />
+      </a>
       {NAV.map(id => (
         <a key={id} href={"#" + id} className={active === id ? "on" : ""}>
           {active === id && <motion.span layoutId="pill" className="pill" transition={spring} />}

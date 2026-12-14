@@ -276,7 +276,7 @@ function MovableId({ theme, onToggleTheme }) {
       height = bounds.height;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      cardHeight = Math.min(height * 0.4, width * 0.88 * 1.58);
+      cardHeight = Math.min(height * (width < 700 ? 0.4 : 0.5), width * 0.88 * 1.58);
       cardWidth = cardHeight * 0.63;
       const ropeLength = Math.min(height * 0.28, cardHeight * 0.85);
       segmentLength = ropeLength / (ROPE_N - 1);
@@ -572,6 +572,7 @@ function MovableId({ theme, onToggleTheme }) {
     <section id="home" className="hero">
       <div className="hero-stage" ref={stageRef}>
         <div className="hero-glow" aria-hidden="true" />
+        <img className="hero-figure" src="/spiderman2.jpg" alt="" aria-hidden="true" />
         <div className="mobile-id-header" aria-label="Portfolio header">
           <span>Deej</span>
           <div className="mobile-header-actions">
