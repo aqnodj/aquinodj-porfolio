@@ -89,7 +89,7 @@ function getReply(query, profile, projects, certifications) {
   }
   if (/(education|school|degree|graduate|university|college|pag-aaral)/.test(text)) {
     const education = profile.education.map(([school, course, date]) => `• ${course} — ${school} (${date})`).join("\n");
-    return { text: `Deej's education:\n${education}` };
+    return { text: `Deej graduated on July 21, 2026 from National University - Lipa.\n\nEducation:\n${education}` };
   }
   if (/(contact|email|phone|linkedin|github|reach|message|hire|hire you|kontak|makipag ugnayan)/.test(text)) {
     const phone = profile.socials.find(social => social.label === "Phone");
@@ -128,9 +128,9 @@ function getReply(query, profile, projects, certifications) {
       action: { label: "Explore projects", href: "#portfolio" },
     };
   }
-  if (/(about|who|sino|david|profile|name|developer|introduce)/.test(text)) {
+  if (/(about|who|sino|david|deej|morfi|profile|name|developer|introduce)/.test(text)) {
     return {
-      text: `${profile.first} ${profile.last} is an Information Technology graduate who builds full-stack applications for community services, inventory management, e-commerce, and attendance. He focuses on practical features and straightforward user experiences.`,
+      text: `${profile.fullName || `${profile.first} ${profile.last}`} graduated on July 21, 2026 from National University - Lipa with a B.S. in Information Technology, majoring in Mobile and Web Application. He develops full-stack applications for community services, inventory management, e-commerce, and attendance tracking, with a strong focus on practical and user-friendly websites.`,
       action: { label: "Read about Deej", href: "#about" },
     };
   }

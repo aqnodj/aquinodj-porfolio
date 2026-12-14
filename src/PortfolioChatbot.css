@@ -48,7 +48,12 @@
   animation:pchat-ping 2.8s ease-out infinite;
 }
 @keyframes pchat-ping{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.35);opacity:0}}
-.pchat-launcher img{width:37px;height:42px;object-fit:contain;filter:drop-shadow(0 0 8px #3d8bff88)}
+.pchat-launcher img{
+  width:37px;
+  height:42px;
+  object-fit:contain;
+  filter:brightness(0) saturate(100%) invert(48%) sepia(98%) saturate(2238%) hue-rotate(196deg) brightness(104%) contrast(106%) drop-shadow(0 0 7px #36d6ff88);
+}
 .pchat-launcher:focus-visible,.pchat-icon-btn:focus-visible,.pchat-send:focus-visible,.pchat-chip:focus-visible,.pchat-bar input:focus-visible{
   outline:2px solid var(--pchat-cyan);
   outline-offset:2px;
@@ -113,7 +118,12 @@
   border-radius:50%;
   background:#070b18;
 }
-.pchat-avatar img{width:25px;height:31px;object-fit:contain}
+.pchat-avatar img{
+  width:25px;
+  height:31px;
+  object-fit:contain;
+  filter:brightness(0) saturate(100%) invert(48%) sepia(98%) saturate(2238%) hue-rotate(196deg) brightness(104%) contrast(106%) drop-shadow(0 0 6px #36d6ff66);
+}
 .pchat-who{flex:1}
 .pchat-who b{font:800 15px "Montserrat",sans-serif}
 .pchat-who span{display:flex;align-items:center;gap:6px;color:var(--pchat-muted);font-size:12px}

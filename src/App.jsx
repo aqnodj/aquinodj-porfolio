@@ -7,9 +7,10 @@ import SplashScreen from "./SplashScreen.jsx";
 /* ---- EDIT YOUR CONTENT HERE ---- */
 const ME = {
   first: "Deej", last: "Aquino",
-  bio: "I’m an Information Technology graduate who enjoys turning real-world needs into useful digital solutions. I build full-stack applications for community services, inventory management, e-commerce, and attendance tracking, with a focus on practical features and straightforward user experiences.",
+  fullName: "David Jake Morfi Aquino",
+  bio: "I’m an Information Technology graduate majoring in Mobile and Web Application. I enjoy turning real-world needs into useful digital solutions by developing full-stack applications for community services, inventory management, e-commerce, and attendance tracking—with a strong focus on practical and user-friendly websites.",
   education: [
-    ["National University Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 2026", null, "/nulogo.png"],
+    ["National University - Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 21, 2026", null, "/nulogo.png"],
     ["Batangas College of Arts and Sciences Inc.", "Senior High School, STEM Strand", "June 2020", null, "/bcaslogo.png"],
   ],
   experience: [
