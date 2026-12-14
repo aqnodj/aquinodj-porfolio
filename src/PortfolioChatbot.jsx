@@ -22,7 +22,7 @@ function getReply(query, profile, projects, certifications) {
 
   if (/^(hi|hello|hey|kamusta|kumusta|good (morning|afternoon|evening)|magandang)/.test(text)) {
     return {
-      text: "Hi! I'm David's portfolio assistant. You can ask me about his projects, skills, experience, education, certifications, CV, or contact details.",
+      text: "Hi! I'm Webby, David's portfolio assistant. You can ask me about his projects, skills, experience, education, certifications, CV, or contact details.",
     };
   }
   if (/^(thanks|thank you|salamat|maraming salamat)/.test(text)) {
@@ -33,7 +33,7 @@ function getReply(query, profile, projects, certifications) {
   }
   if (/((what|who) (is|are) you|what can you do|who am i talking to|sino ka|ano ang kaya mo)/.test(text)) {
     return {
-      text: "I'm David's portfolio assistant. I can answer questions about his background, projects, technical skills, experience, education, certifications, CV, and contact information.",
+      text: "I'm Webby, David's portfolio assistant. I can answer questions about his background, projects, technical skills, experience, education, certifications, CV, and contact information.",
     };
   }
   if (/(lumanglipa|lumang lipa|smart ?city|capstone|barangay|ai chatbot)/.test(text) && project) {
@@ -155,7 +155,7 @@ export default function PortfolioChatbot({ profile, projects, certifications }) 
   useEffect(() => {
     if (!isOpen) return;
     if (!greetedRef.current) {
-      setMessages([{ id: nextIdRef.current++, text: "Hi! I'm David's portfolio assistant. What would you like to know?" }]);
+      setMessages([{ id: nextIdRef.current++, text: "Hi! I'm Webby, David's portfolio assistant. What would you like to know?" }]);
       greetedRef.current = true;
     }
     inputRef.current?.focus();
@@ -204,7 +204,7 @@ export default function PortfolioChatbot({ profile, projects, certifications }) 
             <img src="/splash-logo.svg" alt="" />
           </div>
           <div className="pchat-who">
-            <b>Portfolio Assistant</b>
+            <b>Webby</b>
             <span><i aria-hidden="true" />Here to help</span>
           </div>
           <button className="pchat-icon-btn" type="button" onClick={closeChat} aria-label="Close chat">✕</button>
