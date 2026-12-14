@@ -83,27 +83,33 @@ function getReply(query, profile, projects, certifications) {
   }
   if (/(experience|intern|work history|trabaho|municipality|spes)/.test(text)) {
     const jobs = profile.experience.map(([company, role, dates, details]) => (
-      `${role} — ${company} (${dates})${details?.length ? `\n${details.map(detail => `• ${detail}`).join("\n")}` : ""}`
+      `${role} — ${company}\n${dates}${details?.length ? `\n${details.map(detail => `• ${detail}`).join("\n")}` : ""}`
     )).join("\n\n");
-    return { text: `Deej's experience:\n${jobs}` };
+    return { text: `Experience:\n${jobs}` };
   }
   if (/(education|school|degree|graduate|university|college|pag-aaral)/.test(text)) {
-    const education = profile.education.map(([school, course, date]) => `• ${course} — ${school} (${date})`).join("\n");
-    return { text: `Deej graduated on July 21, 2026 from National University - Lipa.\n\nEducation:\n${education}` };
+    const education = profile.education.map(([school, course, date]) => `• ${course}\n  ${school} — ${date}`).join("\n");
+    return { text: `Education:\n${education}\n\nGraduation Date: July 21, 2026` };
   }
   if (/(contact|email|phone|linkedin|github|reach|message|hire|hire you|kontak|makipag ugnayan)/.test(text)) {
     const phone = profile.socials.find(social => social.label === "Phone");
     const linkedin = profile.socials.find(social => social.label === "LinkedIn");
     const github = profile.socials.find(social => social.label === "GitHub");
-    const extraLinks = [
-      phone ? `Phone: ${phone.href.replace("tel:", "")}` : null,
-      linkedin ? `LinkedIn: ${linkedin.href}` : null,
-      github ? `GitHub: ${github.href}` : null,
+    const specificGithub = /(github|repository|repositories|repo)/.test(text);
+    if (specificGithub && github) {
+      return {
+        text: `GitHub: ${github.href}\n\nYou can view Deej's code repositories and development projects there.`,
+        action: { label: "Open GitHub", href: github.href },
+      };
+    }
+    const contactLinks = [
+      email ? `• Email: ${email.href.replace("mailto:", "")}` : null,
+      phone ? `• Phone: ${phone.href.replace("tel:", "")}` : null,
+      linkedin ? `• LinkedIn: ${linkedin.href}` : null,
+      github ? `• GitHub: ${github.href}` : null,
     ].filter(Boolean).join("\n");
     return {
-      text: email
-        ? `Email Deej at ${email.href.replace("mailto:", "")}.${extraLinks ? `\n${extraLinks}` : ""}`
-        : "You can use the Contact section to find Deej's contact links.",
+      text: `Contact Deej:\n${contactLinks}`,
       action: email
         ? { label: "Email Deej", href: email.href }
         : { label: "Go to contact", href: "#contact" },
@@ -116,8 +122,14 @@ function getReply(query, profile, projects, certifications) {
     };
   }
   if (/(skill|technology|tech stack|laravel|php|python|java|javascript|mysql|firebase)/.test(text)) {
+    const programming = ["PHP", "Python", "Java", "JavaScript", "HTML", "CSS"];
+    const frameworks = ["Laravel", "Firebase", "Shopify"];
+    const tools = ["MySQL", "Laragon", "Git", "Figma"];
+    const concepts = ["Authentication & Authorization", "Role-Based Access Control", "Cybersecurity Principles"];
+    const hasSkill = skill => profile.skills.includes(skill);
+    const formatGroup = skills => skills.filter(hasSkill).join(", ");
     return {
-      text: `Deej lists these technical skills: ${profile.skills.join(", ")}. His relevant coursework includes ${(profile.coursework || ["mobile and web development", "database management", "information security"]).join(", ").toLowerCase()}.`,
+      text: `Technical Skills:\n• Programming & Markup: ${formatGroup(programming)}\n• Frameworks & Platforms: ${formatGroup(frameworks)}\n• Databases & Tools: ${formatGroup(tools)}\n• Concepts: ${formatGroup(concepts)}\n\nRelevant Coursework:\n• ${(profile.coursework || ["Mobile and Web Development", "Database Management", "Information Security"]).join("\n• ")}`,
       action: { label: "Read about Deej", href: "#about" },
     };
   }
