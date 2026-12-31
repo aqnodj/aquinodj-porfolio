@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { memo, useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 import MovableId, { NAV, MusicToggle, ThemeToggle } from "./MovableId.jsx";
 import PortfolioChatbot from "./PortfolioChatbot.jsx";
@@ -10,8 +10,8 @@ const ME = {
   fullName: "David Jake Morfi Aquino",
   bio: "I’m an Information Technology graduate majoring in Mobile and Web Application. I enjoy turning real-world needs into useful digital solutions by developing full-stack applications for community services, inventory management, e-commerce, and attendance tracking—with a strong focus on practical and user-friendly websites.",
   education: [
-    ["National University - Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 21, 2026", null, "/nulogo.png"],
-    ["Batangas College of Arts and Sciences Inc.", "Senior High School, STEM Strand", "June 2020", null, "/bcaslogo.png"],
+    ["National University - Lipa", "B.S. Information Technology, Major in Mobile and Web Application", "July 21, 2026", null, "/optimized/nulogo.webp"],
+    ["Batangas College of Arts and Sciences Inc.", "Senior High School, STEM Strand", "June 2020", null, "/optimized/bcaslogo.webp"],
   ],
   experience: [
     [
@@ -23,7 +23,7 @@ const ME = {
         "Troubleshot PCs, internet connectivity, and other IT equipment.",
         "Set up and maintained event sound systems and supported day-to-day IT operations.",
       ],
-      "/lgulogo.png",
+      "/optimized/lgulogo.webp",
     ],
     [
       "SPES – Special Program for Employment of Students",
@@ -33,7 +33,7 @@ const ME = {
         "Printed, sorted, and organized official documents.",
         "Handled filing, document preparation, and general administrative support.",
       ],
-      "/lgulogo.png",
+      "/optimized/lgulogo.webp",
     ],
   ],
   skills: [
@@ -54,7 +54,7 @@ const PROJECTS = [
     title: "BAILE — Gym Management System",
     type: "Full-Stack Developer · Laravel & MySQL",
     description: "Members book classes from their phones. Front desk staff check passes, record payments and track who’s in the gym.",
-    image: "/baile/BAILE-Website.png",
+    image: "/optimized/baile-card.webp",
     imageAlt: "BAILE Training Club homepage",
     caseStudy: "/baile/",
   },
@@ -125,7 +125,21 @@ function Reveal() {
   const sx = useSpring(x, { stiffness: 260, damping: 28 }), sy = useSpring(y, { stiffness: 260, damping: 28 }), sr = useSpring(r, { stiffness: 200, damping: 22 });
   const mask = useMotionTemplate`radial-gradient(circle ${sr}px at ${sx}px ${sy}px, #000 55%, transparent 100%)`;
   const portraitMask = useMotionTemplate`radial-gradient(circle ${sr}px at ${sx}px ${sy}px, transparent 55%, #000 100%), linear-gradient(to bottom, #000 80%, transparent 100%)`;
-  const move = e => { const b = e.currentTarget.getBoundingClientRect(); x.set(e.clientX - b.left); y.set(e.clientY - b.top); };
+  const pointerFrame = useRef(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
+  const move = event => {
+    const target = event.currentTarget;
+    pointer.current.x = event.clientX;
+    pointer.current.y = event.clientY;
+    if (pointerFrame.current !== null) return;
+    pointerFrame.current = requestAnimationFrame(() => {
+      pointerFrame.current = null;
+      const bounds = target.getBoundingClientRect();
+      x.set(pointer.current.x - bounds.left);
+      y.set(pointer.current.y - bounds.top);
+    });
+  };
   const glitchTimes = [0, 0.04, 0.08, 0.11, 0.26, 0.29, 0.33, 0.36, 0.51, 0.54, 0.58, 0.62, 0.75, 0.78, 0.82, 0.86, 1];
   const glitchVariants = direction => ({
     rest: { opacity: 0, x: 0, clipPath: "inset(0 0 100% 0)" },
@@ -150,10 +164,10 @@ function Reveal() {
   return (
     <motion.div className="reveal" initial="rest" whileInView="glitch" viewport={{ once: false, amount: 0.35 }}>
       <div className="portrait-stack" onContextMenu={e => e.preventDefault()} onPointerMove={move} onPointerEnter={() => r.set(150)} onPointerLeave={() => r.set(1)}>
-        <motion.img src="/djpic.png" alt="Portrait of Deej Aquino" variants={portraitGlitchVariants} style={{ WebkitMaskImage: portraitMask, maskImage: portraitMask, WebkitMaskComposite: "source-in", maskComposite: "intersect" }} />
-        <motion.img src="/spiderman.png" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
-        <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
-        <motion.img src="/djpic.png" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
+        <motion.img loading="lazy" decoding="async" src="/optimized/djpic.webp" alt="Portrait of Deej Aquino" variants={portraitGlitchVariants} style={{ WebkitMaskImage: portraitMask, maskImage: portraitMask, WebkitMaskComposite: "source-in", maskComposite: "intersect" }} />
+        <motion.img loading="lazy" decoding="async" src="/optimized/spiderman.webp" alt="" className="layer" style={{ WebkitMaskImage: mask, maskImage: mask }} />
+        <motion.img loading="lazy" decoding="async" src="/optimized/djpic.webp" alt="" aria-hidden="true" className="glitch-layer glitch-red" variants={glitchVariants(-1)} />
+        <motion.img loading="lazy" decoding="async" src="/optimized/djpic.webp" alt="" aria-hidden="true" className="glitch-layer glitch-cyan" variants={glitchVariants(1)} />
       </div>
     </motion.div>
   );
@@ -167,7 +181,7 @@ function Folder({ label, n, previews }) {
           <motion.i key={i} transition={spring} variants={{ rest: { y: 30, rotate: 0 }, hover: { y: -70 - i * 12, rotate: (i - 1) * 8 } }} />
         ))}
         {previews && previews.map((src, i) => (
-            <motion.img key={src} src={src} alt="" aria-hidden="true" className="folder-preview" transition={spring} variants={{ rest: { y: 30, rotate: 0 }, hover: { y: -70 - i * 12, rotate: (i - 1) * 8 } }} />
+            <motion.img loading="lazy" decoding="async" key={src} src={src} alt="" aria-hidden="true" className="folder-preview" transition={spring} variants={{ rest: { y: 30, rotate: 0 }, hover: { y: -70 - i * 12, rotate: (i - 1) * 8 } }} />
         ))}
       </div>
       <div className="front"><b>{n}</b><span>{label}</span></div>
@@ -175,7 +189,7 @@ function Folder({ label, n, previews }) {
   );
 }
 
-function About() {
+const About = memo(function About() {
   return (
     <section id="about" className="dark">
       <motion.h2 className="big" initial={{ opacity: 0, y: 80 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>About me</motion.h2>
@@ -200,7 +214,7 @@ function About() {
             <h4>{h}</h4>
             {rows.map(([a, b, c, details, logo]) => (
               <motion.div key={a} className={`row${logo ? " has-logo" : ""}`} initial={{ opacity: 0.25 }} whileInView={{ opacity: 1 }} viewport={{ amount: 0.9 }}>
-                {logo && <img className="row-logo" src={logo} alt={`${a} logo`} />}
+                {logo && <img loading="lazy" decoding="async" className="row-logo" src={logo} alt={`${a} logo`} />}
                 <b className="row-name">{a}</b>
                 <span>{b}</span><small>{c}</small>
                 {details && <ul className="row-details">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>}
@@ -217,9 +231,9 @@ function About() {
       <div className="folders">{FOLDERS.map(([l, n, previews]) => <Folder key={l} label={l} n={n} previews={previews} />)}</div>
     </section>
   );
-}
+});
 
-function Portfolio() {
+const Portfolio = memo(function Portfolio() {
   const [tab, setTab] = useState("Projects");
   const wrap = useRef(), track = useRef();
   useEffect(() => {
@@ -293,7 +307,7 @@ function Portfolio() {
               {ITEMS[tab].map((item, i) => (
                 <motion.article key={item.title} className={item.caseStudy ? "card case-card" : "card"} whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: 0.99 }}>
                   <div className={`thumb${item.image ? " thumb-image" : ""}`} style={item.image ? undefined : { background: `linear-gradient(135deg, hsl(${215 + (tab === "Projects" ? i - 1 : i) * 22} 70% 22%), hsl(${240 + (tab === "Projects" ? i - 1 : i) * 22} 80% 55%))` }}>
-                    {item.image && <img src={item.image} draggable={false} alt={item.imageAlt ?? `${item.title} certificate`} />}
+                    {item.image && <img loading="lazy" decoding="async" src={item.image} draggable={false} alt={item.imageAlt ?? `${item.title} certificate`} />}
                   </div>
                   <h5>{item.title}</h5><p>{item.description}</p><small className="card-type">{item.type}</small>
                   {item.caseStudy && (
@@ -309,7 +323,7 @@ function Portfolio() {
       </div>
     </section>
   );
-}
+});
 
 function Contact() {
   const [sent, setSent] = useState(false);

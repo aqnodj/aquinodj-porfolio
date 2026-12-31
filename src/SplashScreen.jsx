@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 const LOGO_W = 268;
@@ -13,18 +13,20 @@ const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3
 
 export default function SplashScreen() {
   const splashRef = useRef(null);
-  const logoRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const splash = splashRef.current;
-    const logoG = logoRef.current;
     const page = document.getElementById("page");
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const ctx = splash.getContext("2d");
+    if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       splash.classList.add("done");
       return;
     }
 
+    const logo = new Image();
+    const color = getComputedStyle(splash).getPropertyValue("--splash-bg").trim();
+    let scale = 0;
     let vw;
     let vh;
     let endScale;
@@ -35,13 +37,24 @@ export default function SplashScreen() {
     function measure() {
       vw = window.innerWidth;
       vh = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      splash.width = Math.round(vw * dpr);
+      splash.height = Math.round(vh * dpr);
+      ctx.setTransform(splash.width / vw, 0, 0, splash.height / vh, 0, 0);
+      setScale(scale);
       endScale = (Math.hypot(vw, vh) / (LOGO_W * 0.07)) * 1.3;
     }
 
-    function setScale(scale) {
-      const x = vw / 2 - (LOGO_W / 2) * scale;
-      const y = vh / 2 - (LOGO_H / 2) * scale;
-      logoG.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+    // Cut the same logo out of a viewport-sized overlay in two passes.
+    function setScale(next) {
+      scale = next;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, vw, vh);
+      if (!logo.naturalWidth || !scale) return;
+      const w = LOGO_W * scale, h = LOGO_H * scale;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.drawImage(logo, (vw - w) / 2, (vh - h) / 2, w, h);
     }
 
     function frame(now) {
@@ -52,14 +65,21 @@ export default function SplashScreen() {
         setScale(idleScale * easeOutQuart(t / FADE_IN));
       } else if (t < FADE_IN + HOLD) {
         setScale(idleScale);
+        holdTimer = window.setTimeout(() => {
+          frameId = window.requestAnimationFrame(frame);
+        }, FADE_IN + HOLD - t);
+        return;
       } else if (t < FADE_IN + HOLD + ZOOM) {
         const progress = (t - FADE_IN - HOLD) / ZOOM;
         const eased = easeInOutCubic(progress);
         setScale(idleScale * Math.pow(endScale / idleScale, eased));
         page.style.transform = `scale(${1.1 - 0.1 * eased})`;
       } else {
+        page.style.willChange = "";
         page.style.transform = "";
         splash.classList.add("done");
+        splash.width = splash.height = 0;
+        window.removeEventListener("resize", measure);
         document.dispatchEvent(new Event("splash:done"));
         return;
       }
@@ -67,38 +87,37 @@ export default function SplashScreen() {
       frameId = window.requestAnimationFrame(frame);
     }
 
-    function start() {
-      frameId = window.requestAnimationFrame(frame);
-    }
-
+    let holdTimer;
     measure();
     window.addEventListener("resize", measure);
-    setScale(0.0001);
+    page.style.willChange = "transform";
     page.style.transform = "scale(1.1)";
 
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
+    // Start with the logo instead of waiting for unrelated images and fonts.
+    let started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      clearTimeout(fallback);
+      frameId = window.requestAnimationFrame(frame);
+    }
+    const fallback = window.setTimeout(start, 600);
+    logo.onload = logo.onerror = start;
+    logo.src = "/splash-logo.svg";
 
     return () => {
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("resize", measure);
-      window.removeEventListener("load", start);
+      clearTimeout(holdTimer);
+      clearTimeout(fallback);
+      logo.onload = logo.onerror = null;
+      page.style.willChange = "";
       page.style.transform = "";
     };
   }, []);
 
   return createPortal(
-    <svg ref={splashRef} className="splash" aria-hidden="true" preserveAspectRatio="none">
-      <defs>
-        <mask id="hole" maskUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%">
-          <rect x="-50%" y="-50%" width="200%" height="200%" fill="#fff" />
-          <g ref={logoRef} id="logoG">
-            <image href="/splash-logo.svg" x="0" y="0" width={LOGO_W} height={LOGO_H} />
-          </g>
-        </mask>
-      </defs>
-      <rect x="-50%" y="-50%" width="200%" height="200%" fill="var(--splash-bg)" mask="url(#hole)" />
-    </svg>,
+    <canvas ref={splashRef} className="splash" aria-hidden="true" />,
     document.body,
   );
 }
