@@ -204,3 +204,17 @@ input,textarea{font:inherit;padding:12px 14px;border:1px solid var(--control-bor
   .id-canvas{touch-action:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.glitch-layer{display:none}}
+
+/* Project case studies */
+.case-card .thumb { background: #10110f; grid-template-rows: minmax(0, 1fr); }
+.case-card .thumb img { object-fit: cover; object-position: top; }
+.case-link {
+  width: fit-content; min-height: 42px; padding: 0 16px; border-radius: 10px;
+  display: inline-flex; align-items: center; gap: 14px;
+  background: var(--ink); color: var(--paper);
+  font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.case-link span { font-size: 18px; }
+.case-link:hover { background: #c2fa39; color: #10110f; }
+.case-link:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.car .track { touch-action: pan-y; }

@@ -18,8 +18,15 @@ function getReply(query, profile, projects, certifications) {
   const project = findProject(projects, ["lumanglipa", "smartcity", "smart city"]);
   const inventory = findProject(projects, ["inventory"]);
   const store = findProject(projects, ["redstore", "e-commerce", "ecommerce", "shoe store"]);
+  const baile = findProject(projects, ["baile"]);
   const attendance = findProject(projects, ["attendance", "face recognition"]);
 
+  if (/\b(baile|gym|gymnasium|class booking|fitness club)\b/.test(text) && baile) {
+    return {
+      text: "BAILE is Deej’s gym management system built with Laravel, PHP, MySQL and JavaScript. Members can reserve classes and check their passes. Staff can record payments, manage renewals and track gym visits.",
+      action: { label: "View BAILE case study", href: baile.caseStudy },
+    };
+  }
   if (/^(hi|hello|hey|kamusta|kumusta|good (morning|afternoon|evening)|magandang)/.test(text)) {
     return {
       text: "Hi! I'm Webby, Deej's portfolio assistant. You can ask me about his projects, skills, experience, education, certifications, CV, or contact details.",
