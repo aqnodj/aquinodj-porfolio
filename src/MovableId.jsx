@@ -78,28 +78,10 @@ function fitText(ctx, text, maxWidth, size, weight) {
 function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
-  const redrawRef = useRef(null);
-  const detailsRef = useRef(initialDetails);
-  const [details, setDetails] = useState(initialDetails);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  detailsRef.current = details;
-
   useEffect(() => {
-    const image = new Image();
-    image.onload = () => setDetails(current => ({ ...current, img: image }));
-    image.src = "/djpic.png";
-
-    const logo = new Image();
-    logo.onload = () => setDetails(current => ({ ...current, logo }));
-    logo.src = "/nulogo.png";
-  }, []);
-
-  useEffect(() => {
-    if (redrawRef.current) redrawRef.current();
-  }, [details]);
-
-  useEffect(() => {
+    const details = { ...initialDetails };
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     const ctx = canvas.getContext("2d");
@@ -107,7 +89,9 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
     let front, back, points = [], drag = null, press = null, dropTimer, lastTap = 0, flip = 0, flipTarget = 0;
     let dropStarted = false, dropState = "wait", dropOffset = 0, dropVelocity = 0, anchorY = 0;
     let lastFrameAt = 0, frameAccumulator = 0;
-    let frameId;
+    let frameId = null, idleTimer = null;
+    let inView = false;
+    let restingFrames = 0;
     let mouse = { x: 0, y: 0 };
 
     function buildFaces() {
@@ -148,8 +132,8 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       c.fillStyle = "rgba(0,0,0,.45)";
       roundedRect(c, cardWidth / 2 - scale * 9, cardHeight * 0.022, scale * 18, scale * 3.2, scale * 1.6);
       c.fill();
-      if (detailsRef.current.logo) {
-        c.drawImage(detailsRef.current.logo, scale * 6.5, cardHeight * 0.03, scale * 13, scale * 13);
+      if (details.logo) {
+        c.drawImage(details.logo, scale * 6.5, cardHeight * 0.03, scale * 13, scale * 13);
       }
       c.textAlign = "left";
       c.fillStyle = "#fff";
@@ -174,8 +158,8 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       photoGradient.addColorStop(1, "#2d5fcf");
       c.fillStyle = photoGradient;
       c.fillRect(photoX, photoY, photoWidth, photoHeight);
-      if (detailsRef.current.img) {
-        const image = detailsRef.current.img;
+      if (details.img) {
+        const image = details.img;
         const imageScale = Math.max(photoWidth / image.width, photoHeight / image.height);
         const imageWidth = image.width * imageScale;
         const imageHeight = image.height * imageScale;
@@ -193,16 +177,16 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
 
       c.textAlign = "center";
       c.textBaseline = "alphabetic";
-      const name = detailsRef.current.name.toUpperCase();
+      const name = details.name.toUpperCase();
       fitText(c, name, cardWidth - scale * 14, scale * 7.8, "800");
       c.fillStyle = "#fff";
       c.fillText(name, cardWidth / 2, photoY + photoHeight + scale * 11);
       c.fillStyle = GOLD;
-      fitText(c, detailsRef.current.prog, cardWidth - scale * 14, scale * 4.4, "700");
-      c.fillText(detailsRef.current.prog, cardWidth / 2, photoY + photoHeight + scale * 17.5);
+      fitText(c, details.prog, cardWidth - scale * 14, scale * 4.4, "700");
+      c.fillText(details.prog, cardWidth / 2, photoY + photoHeight + scale * 17.5);
       c.fillStyle = "rgba(255,255,255,.8)";
       c.font = `500 ${scale * 3.3}px system-ui, sans-serif`;
-      const college = detailsRef.current.col;
+      const college = details.col;
       const collegeWords = college.split(" ");
       const collegeWidth = cardWidth - scale * 20;
       let collegeLine = "";
@@ -223,7 +207,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       c.textBaseline = "middle";
       c.textAlign = "left";
       c.font = `800 ${scale * 4}px ui-monospace, Menlo, monospace`;
-      c.fillText(detailsRef.current.sn, scale * 7, cardHeight - cardHeight * 0.0375);
+      c.fillText(details.sn, scale * 7, cardHeight - cardHeight * 0.0375);
       c.textAlign = "right";
       c.font = `800 ${scale * 3.8}px system-ui, sans-serif`;
       c.fillText("BULLDOGS", cardWidth - scale * 7, cardHeight - cardHeight * 0.0375);
@@ -260,7 +244,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       b.font = `700 ${scale * 3.8}px system-ui, sans-serif`;
       b.fillText("Portfolio ID", cardWidth / 2, cardHeight * 0.5);
       let seed = 0;
-      for (const char of detailsRef.current.sn) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
+      for (const char of details.sn) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
       const random = () => {
         seed = (seed * 1664525 + 1013904223) >>> 0;
         return seed / 4294967296;
@@ -276,7 +260,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       }
       b.font = `600 ${scale * 4}px ui-monospace, Menlo, monospace`;
       b.fillStyle = "#10244f";
-      b.fillText(detailsRef.current.sn, cardWidth / 2, barcodeY + barcodeHeight + scale * 5);
+      b.fillText(details.sn, cardWidth / 2, barcodeY + barcodeHeight + scale * 5);
       b.fillStyle = BLUE;
       b.fillRect(0, cardHeight - cardHeight * 0.075, cardWidth, cardHeight * 0.075);
       b.fillStyle = GOLD;
@@ -290,10 +274,12 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
     }
 
     function layout(first = false) {
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const bounds = stage.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
+      // Use layout dimensions, independent of the splash screen's temporary transform.
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!first && width === stage.clientWidth && height === stage.clientHeight && dpr === nextDpr) return;
+      dpr = nextDpr;
+      width = stage.clientWidth;
+      height = stage.clientHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       cardHeight = Math.min(height * (width > height ? 0.58 : width < 700 ? 0.4 : 0.5), width * 0.88 * 1.58);
@@ -330,6 +316,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
         points[0].y = points[0].py = anchorY;
       }
       buildFaces();
+      wake();
     }
 
     function cardTransform() {
@@ -373,6 +360,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       mouse = point;
       canvas.setPointerCapture(event.pointerId);
       canvas.classList.add("id-drag");
+      wake();
     }
 
     function handlePointerMove(event) {
@@ -550,7 +538,7 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
         ctx.stroke();
       };
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      // Keep the layered strands and glow with normal source-over compositing.
       pass(1.4, "rgba(255,135,45,.55)", 0.9);
       pass(-1.4, "rgba(55,135,255,.85)", 1);
       ctx.shadowColor = "rgba(120,190,255,.95)";
@@ -627,7 +615,6 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
         }
       };
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       strokeBranches(1.2, "rgba(255,135,45,.4)", 0.8);
@@ -670,8 +657,39 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       ctx.restore();
     }
 
+    function pause() {
+      cancelAnimationFrame(frameId);
+      clearTimeout(idleTimer);
+      frameId = idleTimer = null;
+      lastFrameAt = frameAccumulator = 0;
+    }
+
+    function schedule() {
+      idleTimer = null;
+      if (inView && !document.hidden && dropStarted && frameId === null) {
+        frameId = requestAnimationFrame(animate);
+      }
+    }
+
+    function wake() {
+      restingFrames = 0;
+      clearTimeout(idleTimer);
+      schedule();
+    }
+
+    function syncVisibility() {
+      if (inView && !document.hidden) {
+        wake();
+      } else {
+        cancelPointer();
+        pause();
+      }
+    }
+
     function animate(timestamp) {
-      if (dropState !== "wait") {
+      frameId = null;
+      if (restingFrames < 15) {
+        // Keep the existing 120 Hz simulation during the drop, swing and drag.
         if (!lastFrameAt) lastFrameAt = timestamp;
         frameAccumulator += Math.min(timestamp - lastFrameAt, 50);
         lastFrameAt = timestamp;
@@ -679,15 +697,46 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
           step();
           frameAccumulator -= 1000 / 120;
         }
-      } else {
-        lastFrameAt = 0;
-        frameAccumulator = 0;
+
+        const still = !drag && dropState === "done" && Math.abs(flipTarget - flip) < 0.001 &&
+          points.every(point => !point.w || Math.abs(point.x - point.px) + Math.abs(point.y - point.py) < 0.01);
+        restingFrames = still ? restingFrames + 1 : 0;
       }
       draw();
-      frameId = requestAnimationFrame(animate);
+      if (restingFrames >= 15) {
+        // Only the subtle web shimmer needs updating while stationary.
+        lastFrameAt = frameAccumulator = 0;
+        idleTimer = window.setTimeout(schedule, 50);
+      } else {
+        schedule();
+      }
     }
 
-    redrawRef.current = buildFaces;
+    // Both images are canvas resources. Loading them should not re-render the React tree.
+    function loadFaceAsset(key, url, fallback) {
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = () => {
+        details[key] = image;
+        buildFaces();
+        wake();
+      };
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = fallback;
+      };
+      image.src = url;
+      return image;
+    }
+
+    const portrait = loadFaceAsset("img", "/optimized/djpic.webp", "/djpic.png");
+    const logo = loadFaceAsset("logo", "/optimized/nulogo.webp", "/nulogo.png");
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncVisibility();
+    });
+    visibility.observe(stage);
+    document.addEventListener("visibilitychange", syncVisibility);
     canvas.addEventListener("pointerdown", handlePointerDown);
     canvas.addEventListener("pointermove", handlePointerMove);
     canvas.addEventListener("pointerup", release);
@@ -699,17 +748,19 @@ function MovableId({ theme, onToggleTheme, musicPlaying, onToggleMusic }) {
       dropStarted = true;
       dropState = "drop";
       canvas.classList.add("id-revealed");
+      wake();
     }, 1500);
-    animate();
     return () => {
-      cancelAnimationFrame(frameId);
+      pause();
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+      portrait.onload = portrait.onerror = logo.onload = logo.onerror = null;
       clearTimeout(dropTimer);
       resizeObserver.disconnect();
       canvas.removeEventListener("pointerdown", handlePointerDown);
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerup", release);
       canvas.removeEventListener("pointercancel", cancelPointer);
-      redrawRef.current = null;
     };
   }, []);
 
