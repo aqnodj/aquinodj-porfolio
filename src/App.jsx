@@ -51,6 +51,14 @@ const ME = {
 };
 const PROJECTS = [
   {
+    title: "BAILE — Gym Management System",
+    type: "Full-Stack Developer · Laravel & MySQL",
+    description: "Members book classes from their phones. Front desk staff check passes, record payments and track who’s in the gym.",
+    image: "/baile/BAILE-Website.png",
+    imageAlt: "BAILE Training Club homepage",
+    caseStudy: "/baile/",
+  },
+  {
     title: "Lumanglipa Smartcity System",
     type: "Full-Stack Developer · Capstone Project",
     description: "Deej developed this Laravel barangay management platform as a full-stack developer, including resident services, document processing, Barangay ID verification, role-based access, and an AI chatbot.",
@@ -214,10 +222,32 @@ function About() {
 function Portfolio() {
   const [tab, setTab] = useState("Projects");
   const wrap = useRef(), track = useRef();
-  const [lim, setLim] = useState(0);
   useEffect(() => {
-    const f = () => setLim(Math.min(0, wrap.current.offsetWidth - track.current.scrollWidth - 8));
-    f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f);
+    if (window.location.hash !== "#portfolio") return;
+    // The portfolio anchor only exists after React mounts. The intro also scales the page.
+    const showPortfolio = () => {
+      if (window.location.hash === "#portfolio") {
+        document.getElementById("portfolio")?.scrollIntoView({ behavior: "instant" });
+      }
+    };
+    const frame = window.requestAnimationFrame(showPortfolio);
+    document.addEventListener("splash:done", showPortfolio, { once: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("splash:done", showPortfolio);
+    };
+  }, []);
+
+  const [lim, setLim] = useState(0);
+  const measure = () => {
+    if (track.current && wrap.current) {
+      setLim(Math.min(0, wrap.current.offsetWidth - track.current.scrollWidth - 8));
+    }
+  };
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, [tab]);
   return (
     <section id="portfolio">
@@ -258,14 +288,19 @@ function Portfolio() {
         </div>
         <div ref={wrap} className="car" aria-live="polite">
           <AnimatePresence mode="wait">
-            <motion.div key={tab} ref={track} className="track" drag="x" dragConstraints={{ left: lim, right: 0 }}
+            <motion.div key={tab} ref={track} className="track" drag="x" onAnimationComplete={measure} dragConstraints={{ left: lim, right: 0 }}
               initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -80 }} transition={{ duration: 0.25 }}>
               {ITEMS[tab].map((item, i) => (
-                <motion.article key={item.title} className="card" whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: 0.99 }}>
-                  <div className={`thumb${item.image ? " thumb-image" : ""}`} style={item.image ? undefined : { background: `linear-gradient(135deg, hsl(${215 + i * 22} 70% 22%), hsl(${240 + i * 22} 80% 55%))` }}>
-                    {item.image && <img src={item.image} alt={`${item.title} certificate`} />}
+                <motion.article key={item.title} className={item.caseStudy ? "card case-card" : "card"} whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: 0.99 }}>
+                  <div className={`thumb${item.image ? " thumb-image" : ""}`} style={item.image ? undefined : { background: `linear-gradient(135deg, hsl(${215 + (tab === "Projects" ? i - 1 : i) * 22} 70% 22%), hsl(${240 + (tab === "Projects" ? i - 1 : i) * 22} 80% 55%))` }}>
+                    {item.image && <img src={item.image} draggable={false} alt={item.imageAlt ?? `${item.title} certificate`} />}
                   </div>
                   <h5>{item.title}</h5><p>{item.description}</p><small className="card-type">{item.type}</small>
+                  {item.caseStudy && (
+                    <a className="case-link" href={item.caseStudy} draggable={false} aria-label="View BAILE case study">
+                      View case study <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
                 </motion.article>
               ))}
             </motion.div>
