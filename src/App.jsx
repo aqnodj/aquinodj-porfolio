@@ -311,8 +311,8 @@ const Portfolio = memo(function Portfolio() {
                   </div>
                   <h5>{item.title}</h5><p>{item.description}</p><small className="card-type">{item.type}</small>
                   {item.caseStudy && (
-                    <a className="case-link" href={item.caseStudy} draggable={false} aria-label="View BAILE case study">
-                      View case study <span aria-hidden="true">↗</span>
+                    <a className="case-link" href={item.caseStudy} draggable={false} aria-label="Open BAILE live demo">
+                      Live demo <span aria-hidden="true">↗</span>
                     </a>
                   )}
                 </motion.article>

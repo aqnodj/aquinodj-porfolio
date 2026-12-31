@@ -24,7 +24,7 @@ function getReply(query, profile, projects, certifications) {
   if (/\b(baile|gym|gymnasium|class booking|fitness club)\b/.test(text) && baile) {
     return {
       text: "BAILE is Deej’s gym management system built with Laravel, PHP, MySQL and JavaScript. Members can reserve classes and check their passes. Staff can record payments, manage renewals and track gym visits.",
-      action: { label: "View BAILE case study", href: baile.caseStudy },
+      action: { label: "Open BAILE live demo", href: baile.caseStudy },
     };
   }
   if (/^(hi|hello|hey|kamusta|kumusta|good (morning|afternoon|evening)|magandang)/.test(text)) {

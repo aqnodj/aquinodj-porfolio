@@ -1,73 +1,75 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BAILE — Gym Management System | Deej Aquino</title>
-  <meta name="description" content="A Laravel and MySQL gym management project by Deej Aquino. Explore the member experience, staff dashboard, class bookings and payment records.">
-  <link rel="icon" href="./mark.svg">
-  <link rel="stylesheet" href="./case.css">
-</head>
-<body>
-  <header class="wrap">
-    <a class="back" href="/#portfolio"><span aria-hidden="true">←</span> Selected work</a>
-    <span>Deej Aquino <span class="slash">/</span> 2026</span>
-  </header>
-  <main>
-    <section class="intro wrap" aria-labelledby="project">
-      <div>
-        <div class="eyebrow"><img src="./mark.svg" width="26" height="19" alt=""> Full-stack development</div>
-        <h1 id="project">BAILE</h1>
-        <h2>Gym management system</h2>
-        <p>I built BAILE so members can book a class from their phone and reception can check their pass, record a renewal and see who’s inside.</p>
-        <a class="cta" href="#desk">Explore the dashboard <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="screens">
-        <img class="web" src="./BAILE-Website.png" width="1440" height="980" alt="BAILE homepage with links to training, memberships and the class schedule">
-        <img class="phone" src="./BAILE-Phone.png" width="390" height="844" alt="Mobile homepage with registration and class schedule buttons">
-      </div>
-    </section>
-    <dl class="specs wrap">
-      <div><dt>My role</dt><dd>Full-stack developer</dd></div>
-      <div><dt>Backend</dt><dd>PHP · Laravel · MySQL</dd></div>
-      <div><dt>Frontend</dt><dd>Blade · HTML · CSS · JavaScript</dd></div>
-    </dl>
-    <section id="desk" aria-labelledby="desk-title">
-      <div class="wrap">
-        <div class="eyebrow">01 <span class="slash">/</span> Staff dashboard</div>
-        <h2 id="desk-title">A shift at the front desk</h2>
-        <div class="split">
-          <figure>
-            <a href="./BAILE-Dashboard.png" aria-label="Open full-size dashboard screenshot"><img src="./BAILE-Dashboard.png" alt="Staff dashboard with daily entries, current occupancy, the class roster and renewals due" width="1440" height="1250"></a>
-            <figcaption>Fictional demo records <a href="./BAILE-Dashboard.png">Full-size image ↗</a></figcaption>
-          </figure>
-          <div class="decisions">
-            <article>
-              <h3>Who can enter?</h3>
-              <p>Reception checks whether a paid pass covers today. BAILE blocks duplicate check-ins until staff close the open visit.</p>
-            </article>
-            <article>
-              <h3>How busy is the gym?</h3>
-              <p>If a member leaves and returns, the dashboard counts two visits for the day. Only the open visit counts toward current occupancy.</p>
-            </article>
-            <article>
-              <h3>Whose pass expires next?</h3>
-              <p>The dashboard flags passes ending within seven days. An early renewal starts the day after the current pass ends, preserving every paid day.</p>
-            </article>
-          </div>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/baile/">
+<title>BAILE Training Club · Live demo</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="baile.css">
+<link rel="preload" href="15.webp" as="image">
+<script src="demo.js" defer></script>
+</head><body class="front">
+<template id="logo"><a class="brand" href="#home"><svg width="43" height="33" viewBox="0 0 45 33" aria-hidden="true">
+        <path fill="currentColor"
+            d="M11 1h26q10 0 6 9l-1 2q-1 3-6 4 5 2 3 7l-1 2q-3 7-12 7H0l8-22h10l-5 14h13l2-5H17l3-7h10l2-4H8z" />
+    </svg>BAILE</a>
+</template>
+<template id="landing">
+    <section class="hero">
+        <img id="hero-photo" src="15.webp" alt="" fetchpriority="high">
+        <div class="hero-inner">
+            <div class="overline">BAILE Training Club</div>
+            <h1>STRONGER<br><em>EVERY DAY.</em></h1>
+            <p>Lift heavy, move better and build a routine that lasts. <br>Train on your own or join a coach-led class.
+            </p>
+            <div class="actions"><a class="btn lime"
+                    href="#join">Start training
+                    <svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+    stroke-linejoin="round">
+    <use href="icons.svg#arrow-up-right" />
+</svg>
+</a><a class="btn ghost" href="#schedule"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+    stroke-linejoin="round">
+    <use href="icons.svg#calendar-days" />
+</svg>
+ Class
+                    schedule</a></div>
         </div>
-      </div>
+        <div class="herofoot"><a href="#training"><span class="down">↓</span> Explore club</a>
+            <div class="slidebar" hidden><span id="pos" aria-live="polite">01</span><i></i>03 <button
+                    class="bare" data-slide="-1" aria-label="Previous photo"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+    stroke-linejoin="round">
+    <use href="icons.svg#arrow-left" />
+</svg>
+</button><button
+                    class="bare" data-slide="1" aria-label="Next photo"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+    stroke-linejoin="round">
+    <use href="icons.svg#arrow-right" />
+</svg>
+</button></div>
+        </div>
     </section>
-    <section class="wrap engineering" aria-labelledby="rules">
-      <div class="eyebrow">02 <span class="slash">/</span> Engineering decisions</div>
-      <h2 id="rules">Keeping records consistent</h2>
-      <div class="columns">
-        <article><h3>Class reservations</h3><p>Laravel checks the pass date, schedule conflicts and remaining seats inside a transaction. A unique member and class pair prevents duplicate bookings.</p></article>
-        <article><h3>Payments and receipts</h3><p>Staff confirm payments externally. Each sale stores the price, plan name and coverage dates so a later price change leaves old receipts intact.</p></article>
-        <article><h3>Access by role</h3><p>Members can view their own receipts. Reception can record payments, while only admins can change plan prices, export the ledger or void an eligible sale.</p></article>
-      </div>
+    <section class="public-section" id="training">
+        <div class="row">
+            <div>
+                <div class="overline">The training floor</div>
+                <h2>TRAIN YOUR WAY<span>.</span></h2>
+            </div><a href="#schedule" class="line-link">View schedule <svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+    stroke-linejoin="round">
+    <use href="icons.svg#arrow-up-right" />
+</svg>
+</a>
+        </div>
+        <div class="styles">
+            <article><img loading="lazy" src="16.webp" alt=""><div><h3>Strength</h3><p>Build power with free weights and resistance training.</p></div></article><article><img loading="lazy" src="19.webp" alt=""><div><h3>Conditioning</h3><p>Push your pace in high-energy group sessions.</p></div></article><article><img loading="lazy" src="8.webp" alt=""><div><h3>Mobility</h3><p>Work on balance, flexibility and control.</p></div></article>
+        </div>
     </section>
-  </main>
-  <footer class="wrap"><span>Deej Aquino</span><a class="back" href="/#portfolio">Back to projects <span aria-hidden="true">↗</span></a></footer>
-</body>
-</html>
+    <section class="public-section pricing" id="plans">
+        <div class="overline">Memberships</div>
+        <h2>PICK YOUR PASS<span>.</span></h2>
+        <p>Pay at the front desk. All passes include group classes, subject to availability.</p>
+        <div class="styles">
+            <div id="passes" style="display:contents"></div>
+        </div>
+    </section>
+</template>
+<div id="app"></div><div id="notice" role="status"></div>
+</body></html>
